@@ -1,0 +1,29 @@
+{
+  "name": "python-1",
+  "variant": "python",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 8,
+  "file_list": [
+    "ledger/__init__.py",
+    "ledger/__main__.py",
+    "ledger/api.py",
+    "ledger/errors.py",
+    "ledger/money.py",
+    "ledger/server.py",
+    "ledger/store.py",
+    "ledger/validation.py"
+  ],
+  "lines": 699,
+  "raw_o200k": 7685,
+  "code_o200k": 7624,
+  "turns": 19,
+  "cost_usd": 1.1802193999999997,
+  "out_tokens": 20440,
+  "in_tokens": 839603,
+  "wall_s": 174,
+  "raw_claude": 12407,
+  "code_claude": 12310
+}

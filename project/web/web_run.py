@@ -2,7 +2,7 @@
 
 Usage: python3 web_run.py <variant> <n>          nová aplikace  -> runs/<variant>-<n>/
        python3 web_run.py ext-<variant> <n>      rozšíření runs/<variant>-1 -> runs/ext-<variant>-<n>/
-Varianty: php, go, laravel, symfony, nette
+Varianty: php, go, python, typescript, laravel, symfony, nette
 """
 
 import json
@@ -23,6 +23,11 @@ PLAIN = {
     "php": ("PHP", "PHP 8.4 CLI (`php`, including the built-in web server `php -S`) with pdo_sqlite; "
             "no Composer packages"),
     "go": ("Go", "Go 1.26 (`go`); no modules outside the standard library"),
+    "python": ("Python", "Python 3.14 (`python3`) with the sqlite3 module; no pip packages"),
+    "typescript": ("TypeScript", "Node.js 24 (`node`, including the built-in `node:sqlite` module) and the "
+                   "TypeScript compiler `tsc` 7 (installed globally). `@types/node` is already installed in "
+                   "node_modules and package.json sets \"type\": \"module\". Compile with tsc in strict "
+                   "mode; do not install any npm packages"),
 }
 NAMES = {**{k: v[0] for k, v in PLAIN.items()}, **{k: v[0] for k, v in FRAMEWORKS.items()}}
 TOOLS = PROJECT / "tools"
@@ -120,6 +125,8 @@ def prepare(workdir: Path, variant: str, ext: bool) -> str:
     name = NAMES[variant.removeprefix("fix-")]
     if variant.startswith("fix-"):
         subprocess.run(["cp", "-cR", str(HERE / "bugfix" / "base" / variant[4:]), str(workdir)], check=True)
+        if variant == "fix-typescript" and not (workdir / "node_modules").exists():
+            shutil.copytree(PROJECT.parent / "node_modules" / "@types", workdir / "node_modules" / "@types")
         copy_tests(workdir, ext=False)
         shutil.copy(HERE / "bugfix" / "BUGS.md", workdir)
         return FIX_PROMPT.format(name=name)
@@ -148,6 +155,9 @@ def prepare(workdir: Path, variant: str, ext: bool) -> str:
         return FW_PROMPT.format(name=name, packages=FRAMEWORKS[variant][1], verify=verify, spec="SPEC.md")
     workdir.mkdir()
     copy_tests(workdir, ext=False)
+    if variant == "typescript":
+        (workdir / "package.json").write_text('{ "private": true, "type": "module" }\n')
+        shutil.copytree(PROJECT.parent / "node_modules" / "@types", workdir / "node_modules" / "@types")
     return PLAIN_PROMPT.format(name=name, toolchain=PLAIN[variant][1], verify=verify, spec="SPEC.md")
 
 

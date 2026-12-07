@@ -1,0 +1,56 @@
+diff -ru -x dist -x node_modules -x __pycache__ clean/python/ledger/api.py base/python/ledger/api.py
+--- clean/python/ledger/api.py	2026-12-07 17:19:03
++++ base/python/ledger/api.py	2026-12-07 17:29:59
+@@ -258,7 +258,7 @@
+         check.check()
+         transactions, total = self.store.list_transactions(
+             request.user.id, account.name, date_from=date_from, date_to=date_to, category=category,
+-            limit=per_page, offset=(page - 1) * per_page)
++            limit=per_page, offset=page * per_page)
+         return Response(200, {"data": [transaction_json(tx) for tx in transactions],
+                               "page": page, "per_page": per_page, "total": total})
+ 
+diff -ru -x dist -x node_modules -x __pycache__ clean/python/ledger/money.py base/python/ledger/money.py
+--- clean/python/ledger/money.py	2026-12-07 17:17:42
++++ base/python/ledger/money.py	2026-12-07 17:29:59
+@@ -8,8 +8,7 @@
+     """Divide integers, rounding half away from zero."""
+     if denominator <= 0:
+         raise ValueError("denominator must be positive")
+-    quotient = (abs(numerator) * 2 + denominator) // (2 * denominator)
+-    return -quotient if numerator < 0 else quotient
++    return (numerator * 2 + denominator) // (2 * denominator)
+ 
+ 
+ def to_base(cents: int, rate: int) -> int:
+diff -ru -x dist -x node_modules -x __pycache__ clean/python/ledger/store.py base/python/ledger/store.py
+--- clean/python/ledger/store.py	2026-12-07 17:18:24
++++ base/python/ledger/store.py	2026-12-07 17:29:59
+@@ -202,13 +202,11 @@
+         self._conn.execute("UPDATE transactions SET linked_id = ? WHERE id = ?", (linked_id, tx_id))
+ 
+     def transaction_by_id(self, user_id: int, tx_id: int) -> Transaction | None:
+-        row = self._one(f"SELECT {_TX_COLUMNS} FROM transactions WHERE user_id = ? AND id = ?",
+-                        user_id, tx_id)
++        row = self._one(f"SELECT {_TX_COLUMNS} FROM transactions WHERE id = ?", tx_id)
+         return Transaction(*row) if row else None
+ 
+     def delete_transaction(self, user_id: int, tx: Transaction) -> None:
+-        self._conn.execute("DELETE FROM transactions WHERE user_id = ? AND id IN (?, ?)",
+-                           (user_id, tx.id, tx.linked_id if tx.linked_id is not None else tx.id))
++        self._conn.execute("DELETE FROM transactions WHERE user_id = ? AND id = ?", (user_id, tx.id))
+ 
+     def list_transactions(self, user_id: int, account: str, *, date_from: str | None,
+                           date_to: str | None, category: str | None,
+@@ -231,9 +229,9 @@
+         return [Transaction(*row) for row in rows], total
+ 
+     def month_entries(self, user_id: int, month: str) -> list[tuple[str, str, int]]:
+-        """(category, account currency, cents) of the month's non-transfer transactions."""
++        """(category, account currency, cents) of the month's transactions."""
+         return self._all(
+             "SELECT t.category, a.currency, t.cents FROM transactions t "
+             "JOIN accounts a ON a.user_id = t.user_id AND a.name = t.account "
+-            "WHERE t.user_id = ? AND t.date >= ? AND t.date <= ? AND t.category != 'transfer'",
++            "WHERE t.user_id = ? AND t.date >= ? AND t.date <= ?",
+             user_id, f"{month}-01", f"{month}-31")

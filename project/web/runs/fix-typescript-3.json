@@ -1,0 +1,35 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 6,
+  "duration_ms": 45802,
+  "duration_api_ms": 18085,
+  "total_cost_usd": 0.2235398,
+  "usage": {
+    "input_tokens": 12,
+    "cache_creation_input_tokens": 18292,
+    "cache_read_input_tokens": 204679,
+    "output_tokens": 1811
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 12,
+      "outputTokens": 1811,
+      "cacheReadInputTokens": 204679,
+      "cacheCreationInputTokens": 18292,
+      "webSearchRequests": 0,
+      "costUSD": 0.2235398,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 322,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 18292,
+      "canonicalModel": "claude-opus-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "wall_seconds": 47,
+  "stop_reason": "end_turn"
+}

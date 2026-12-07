@@ -1,0 +1,67 @@
+diff -ru -x dist -x node_modules -x __pycache__ clean/typescript/src/money.ts base/typescript/src/money.ts
+--- clean/typescript/src/money.ts	2026-12-07 17:17:51
++++ base/typescript/src/money.ts	2026-12-07 17:29:59
+@@ -44,9 +44,9 @@
+ 
+ /** Integer division rounding half away from zero; the divisor must be positive. */
+ function divRound(numerator: bigint, divisor: bigint): bigint {
+-  const abs = numerator < 0n ? -numerator : numerator;
+-  const quotient = (2n * abs + divisor) / (2n * divisor);
+-  return numerator < 0n ? -quotient : quotient;
++  const twice = 2n * numerator + divisor;
++  const quotient = twice / (2n * divisor);
++  return twice < 0n && twice % (2n * divisor) !== 0n ? quotient - 1n : quotient;
+ }
+ 
+ /** Looks up the rate (in millionths of CZK per unit) of a non-base currency. */
+diff -ru -x dist -x node_modules -x __pycache__ clean/typescript/src/routes/reports.ts base/typescript/src/routes/reports.ts
+--- clean/typescript/src/routes/reports.ts	2026-12-07 17:20:05
++++ base/typescript/src/routes/reports.ts	2026-12-07 17:29:59
+@@ -4,7 +4,6 @@
+ import type { Store } from "../store.js";
+ import * as v from "../validation.js";
+ import { rateLookup } from "./accounts.js";
+-import { TRANSFER_CATEGORY } from "./transactions.js";
+ 
+ interface Totals {
+   income: bigint;
+@@ -37,7 +36,6 @@
+       const byCategory = new Map<string, Totals>();
+       const total: Totals = { income: 0n, expense: 0n };
+       for (const tx of store.transactionsInMonth(ctx.user.id, month!)) {
+-        if (tx.category === TRANSFER_CATEGORY) continue;
+         const czk = convert(tx.amount, tx.currency, BASE_CURRENCY, rateOf);
+         let totals = byCategory.get(tx.category);
+         if (!totals) byCategory.set(tx.category, (totals = { income: 0n, expense: 0n }));
+diff -ru -x dist -x node_modules -x __pycache__ clean/typescript/src/routes/transactions.ts base/typescript/src/routes/transactions.ts
+--- clean/typescript/src/routes/transactions.ts	2026-12-07 17:20:46
++++ base/typescript/src/routes/transactions.ts	2026-12-07 17:29:59
+@@ -96,7 +96,7 @@
+ 
+       const pageNumber = page ?? 1;
+       const limit = perPage ?? DEFAULT_PER_PAGE;
+-      const offset = Math.min((pageNumber - 1) * limit, Number.MAX_SAFE_INTEGER);
++      const offset = Math.min(pageNumber * limit, Number.MAX_SAFE_INTEGER);
+       const { items, total } = store.listTransactions(account.id, { from, to, category }, limit, offset);
+       return {
+         status: 200,
+diff -ru -x dist -x node_modules -x __pycache__ clean/typescript/src/store.ts base/typescript/src/store.ts
+--- clean/typescript/src/store.ts	2026-12-07 17:18:51
++++ base/typescript/src/store.ts	2026-12-07 17:29:59
+@@ -274,15 +274,13 @@
+   }
+ 
+   findTransaction(userId: number, id: number): Transaction | undefined {
+-    const row = this.#get<TransactionRow>(`SELECT ${TRANSACTION_COLUMNS} WHERE t.user_id = ? AND t.id = ?`, userId, id);
++    const row = this.#get<TransactionRow>(`SELECT ${TRANSACTION_COLUMNS} WHERE t.id = ?`, id);
+     return row && toTransaction(row);
+   }
+ 
+-  /** Deletes a transaction together with its linked leg, if any. */
+   deleteTransaction(tx: Transaction): void {
+     this.transaction(() => {
+       this.#run("DELETE FROM transactions WHERE id = ?", tx.id);
+-      if (tx.linkedId !== null) this.#run("DELETE FROM transactions WHERE id = ?", tx.linkedId);
+     });
+   }
+ 

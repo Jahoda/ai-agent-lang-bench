@@ -1,0 +1,24 @@
+{
+  "name": "fix-python-3",
+  "variant": "fix-python",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 3,
+  "file_list": [
+    "ledger/api.py (changed)",
+    "ledger/money.py (changed)",
+    "ledger/store.py (changed)"
+  ],
+  "lines": 9,
+  "raw_o200k": 162,
+  "code_o200k": 162,
+  "turns": 4,
+  "cost_usd": 0.23899820000000002,
+  "out_tokens": 2016,
+  "in_tokens": 157235,
+  "wall_s": 27,
+  "raw_claude": 270,
+  "code_claude": 270
+}

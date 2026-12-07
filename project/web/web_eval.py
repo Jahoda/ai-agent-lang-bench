@@ -23,9 +23,9 @@ from claude_count import input_tokens  # noqa: E402
 from otel_measure import normalize, strip_c_like  # noqa: E402
 
 o200k = tiktoken.get_encoding("o200k_base").encode
-EXTS = {"php": [".php"], "go": [".go"], "phpstan": [".php", ".neon"]}
+EXTS = {"php": [".php"], "go": [".go"], "python": [".py"], "typescript": [".ts"], "phpstan": [".php", ".neon"]}
 SKELETON = {"laravel-boost": "laravel-boost", "nette-plugins": "nette"}
-ALL_EXTS = set(FW_EXTS) | {".go"}
+ALL_EXTS = set(FW_EXTS) | {".go", ".py", ".ts"}
 SKIP = re.compile(
     r"(^|/)(vendor|var|temp|log|storage|node_modules|tests|data)/|^bootstrap/cache/|"
     r"(^|/)(composer|symfony)\.lock$|^run_tests\.py$|^package(-lock)?\.json$|^go\.sum$"

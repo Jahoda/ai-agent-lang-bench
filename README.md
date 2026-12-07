@@ -8,20 +8,19 @@ cena, počet kroků a spotřeba tokenů. Správnost hlídají testy černé skř
 
 ## Hlavní výsledky
 
-| Úloha | Go | PHP | Laravel | Symfony | Nette |
-|---|---|---|---|---|---|
-| CLI aplikace od nuly | $0,74 | $0,70 | $1,24 | $2,65 | $1,73 |
-| Webové API od nuly | $1,33 | $1,87 (medián $1,36) | $2,18 | $2,70 | $3,14 |
-| Rozšíření webového API | $0,80 | $0,80 | $1,21 | $1,18 | $0,99 |
-| Oprava 5 chyb | $0,27 | $0,25 | $0,23 | $0,32 | $0,23 |
-| Tokeny na webové API od nuly | 0,9 mil. | 1,9 mil. | 2,4 mil. | 4,0 mil. | 4,8 mil. |
+| Úloha | Python | TypeScript | Go | PHP | Laravel | Symfony | Nette |
+|---|---|---|---|---|---|---|---|
+| CLI aplikace od nuly | $0,61 | $0,67 | $0,74 | $0,70 | $1,24 | $2,65 | $1,73 |
+| Webové API od nuly | $1,33 | $1,27 | $1,33 | $1,87 (medián $1,36) | $2,18 | $2,70 | $3,14 |
+| Rozšíření webového API | $0,67 | $0,94 | $0,80 | $0,80 | $1,21 | $1,18 | $0,99 |
+| Oprava 5 chyb | $0,25 | $0,23 | $0,27 | $0,25 | $0,23 | $0,32 | $0,23 |
+| Tokeny na webové API od nuly | 1,0 mil. | 0,9 mil. | 0,9 mil. | 1,9 mil. | 2,4 mil. | 4,0 mil. | 4,8 mil. |
 
 Průměry ze 3 běhů na variantu. Ceny jsou ekvivalent ceny API, jak je počítá Claude Code. Všechny
 varianty prošly viditelnými i skrytými testy.
 
 Další varianty webového API od nuly: PHP + PHPStan level max $1,70, Laravel + Laravel Boost $2,73,
-Nette + oficiální agent-plugins $2,52. CLI aplikace navíc v Pythonu ($0,61), TypeScriptu ($0,67),
-Rustu ($0,80) a Javě ($0,85).
+Nette + oficiální agent-plugins $2,52. CLI aplikace navíc v Rustu ($0,80) a Javě ($0,85).
 
 ## Obsah
 
@@ -35,7 +34,7 @@ Rustu ($0,80) a Javě ($0,85).
 | `project/skeletons/` | Kostry Laravelu, Symfony, Nette a Laravelu s Boostem (bez `vendor`) |
 | `project/web/SPEC.md`, `project/web/SPEC-EXT.md` | Webové JSON API a jeho rozšíření (rozpočty, import CSV) |
 | `project/web/tests/`, `project/web/reference/` | Viditelné testy, referenční server a generátor očekávaných výstupů (skryté testy v `reference/`) |
-| `project/web/bugfix/` | Aplikace s 5 vloženými chybami (`base/`), čisté verse (`clean/`), popis chyb a patche |
+| `project/web/bugfix/` | Aplikace s 5 vloženými chybami (`base/`), čisté verse (`clean/`), popis chyb (`BUGS.md`, `INJECT.md`), patche a skript `inject/inject.py` pro Python a TypeScript |
 | `project/web/web_run.py`, `project/web/web_eval.py` | Spuštění agenta a vyhodnocení webových běhů |
 | `project/runs/`, `project/web/runs/` | Naměřená data: `<běh>.json` (cena, kroky, tokeny) a `<běh>.eval.json` (testy, velikost kódu) |
 
@@ -57,7 +56,7 @@ Délka kódu:
 .venv/bin/python count_tokens.py
 ```
 
-Webové API (varianty `php`, `go`, `laravel`, `symfony`, `nette`, `phpstan`, `laravel-boost`,
+Webové API (varianty `python`, `typescript`, `php`, `go`, `laravel`, `symfony`, `nette`, `phpstan`, `laravel-boost`,
 `nette-plugins`; rozšíření `ext-<varianta>`, opravy `fix-<varianta>`):
 
 ```bash

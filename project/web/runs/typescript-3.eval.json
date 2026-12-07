@@ -1,0 +1,33 @@
+{
+  "name": "typescript-3",
+  "variant": "typescript",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 12,
+  "file_list": [
+    "src/auth.ts",
+    "src/http.ts",
+    "src/main.ts",
+    "src/money.ts",
+    "src/router.ts",
+    "src/routes/accounts.ts",
+    "src/routes/rates.ts",
+    "src/routes/reports.ts",
+    "src/routes/transactions.ts",
+    "src/routes/users.ts",
+    "src/store.ts",
+    "src/validation.ts"
+  ],
+  "lines": 989,
+  "raw_o200k": 9095,
+  "code_o200k": 9095,
+  "turns": 23,
+  "cost_usd": 1.1002636,
+  "out_tokens": 25719,
+  "in_tokens": 596643,
+  "wall_s": 245,
+  "raw_claude": 15085,
+  "code_claude": 15085
+}

@@ -1,0 +1,32 @@
+{
+  "name": "ext-typescript-1",
+  "variant": "typescript",
+  "ext": true,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "ext_visible": "8/8",
+  "ext_hidden": "6/6",
+  "files": 9,
+  "file_list": [
+    "src/csv.ts",
+    "src/http.ts (changed)",
+    "src/main.ts (changed)",
+    "src/router.ts (changed)",
+    "src/routes/budgets.ts",
+    "src/routes/imports.ts",
+    "src/routes/reports.ts (changed)",
+    "src/routes/transactions.ts (changed)",
+    "src/store.ts (changed)"
+  ],
+  "lines": 255,
+  "raw_o200k": 2696,
+  "code_o200k": 2676,
+  "turns": 25,
+  "cost_usd": 1.041536,
+  "out_tokens": 17853,
+  "in_tokens": 1235747,
+  "wall_s": 192,
+  "raw_claude": 4310,
+  "code_claude": 4284
+}

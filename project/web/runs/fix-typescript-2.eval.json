@@ -1,0 +1,25 @@
+{
+  "name": "fix-typescript-2",
+  "variant": "fix-typescript",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 4,
+  "file_list": [
+    "src/money.ts (changed)",
+    "src/routes/reports.ts (changed)",
+    "src/routes/transactions.ts (changed)",
+    "src/store.ts (changed)"
+  ],
+  "lines": 9,
+  "raw_o200k": 155,
+  "code_o200k": 155,
+  "turns": 5,
+  "cost_usd": 0.2303746,
+  "out_tokens": 1649,
+  "in_tokens": 186698,
+  "wall_s": 46,
+  "raw_claude": 284,
+  "code_claude": 284
+}

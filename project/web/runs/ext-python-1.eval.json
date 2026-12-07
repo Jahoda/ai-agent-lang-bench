@@ -1,0 +1,27 @@
+{
+  "name": "ext-python-1",
+  "variant": "python",
+  "ext": true,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "ext_visible": "8/8",
+  "ext_hidden": "6/6",
+  "files": 4,
+  "file_list": [
+    "ledger/api.py (changed)",
+    "ledger/csvtext.py",
+    "ledger/errors.py (changed)",
+    "ledger/store.py (changed)"
+  ],
+  "lines": 167,
+  "raw_o200k": 1827,
+  "code_o200k": 1817,
+  "turns": 14,
+  "cost_usd": 0.6442144,
+  "out_tokens": 9363,
+  "in_tokens": 620264,
+  "wall_s": 92,
+  "raw_claude": 2868,
+  "code_claude": 2854
+}
