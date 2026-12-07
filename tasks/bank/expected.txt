@@ -1,0 +1,9 @@
+error: insufficient funds
+error: account exists
+error: unknown account
+error: invalid amount
+error: insufficient funds
+error: unknown command
+alice 0
+bob 80
+carol 45

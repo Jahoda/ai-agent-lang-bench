@@ -1,0 +1,160 @@
+{
+  "categories": {
+    "importy a package": 63,
+    "signatury funkcí a metod": 22,
+    "příkazy vracející err (x, err := …)": 11,
+    "zpracování chyb (if err != nil blok)": 42,
+    "ostatní příkazy": 61,
+    "řídicí struktury (for/if/switch/case)": 42,
+    "samostatné uzavírací závorky": 53,
+    "return": 27,
+    "deklarace typů a struktur": 34,
+    "deklarace chybových hodnot": 7
+  },
+  "results": [
+    [
+      "kategorie",
+      "importy a package",
+      328,
+      194
+    ],
+    [
+      "kategorie",
+      "signatury funkcí a metod",
+      354,
+      235
+    ],
+    [
+      "kategorie",
+      "příkazy vracející err (x, err := …)",
+      215,
+      126
+    ],
+    [
+      "kategorie",
+      "zpracování chyb (if err != nil blok)",
+      337,
+      218
+    ],
+    [
+      "kategorie",
+      "ostatní příkazy",
+      1066,
+      659
+    ],
+    [
+      "kategorie",
+      "řídicí struktury (for/if/switch/case)",
+      614,
+      361
+    ],
+    [
+      "kategorie",
+      "samostatné uzavírací závorky",
+      142,
+      100
+    ],
+    [
+      "kategorie",
+      "return",
+      475,
+      265
+    ],
+    [
+      "kategorie",
+      "deklarace typů a struktur",
+      291,
+      181
+    ],
+    [
+      "kategorie",
+      "deklarace chybových hodnot",
+      125,
+      59
+    ],
+    [
+      "snippet",
+      "if err != nil {",
+      160,
+      100
+    ],
+    [
+      "snippet",
+      "return nil, err",
+      140,
+      120
+    ],
+    [
+      "snippet",
+      "return err",
+      80,
+      80
+    ],
+    [
+      "snippet",
+      "log.Fatal(err)",
+      220,
+      100
+    ],
+    [
+      "snippet",
+      "} (samotná)",
+      60,
+      40
+    ],
+    [
+      "snippet",
+      "x, err := f(s)",
+      340,
+      160
+    ],
+    [
+      "snippet",
+      "metoda: func (b *Bank) …",
+      440,
+      300
+    ],
+    [
+      "snippet",
+      "pole struktury s JSON tagem",
+      280,
+      180
+    ],
+    [
+      "snippet",
+      "for _, x := range xs {",
+      220,
+      140
+    ],
+    [
+      "snippet",
+      "fmt.Printf(…)",
+      760,
+      420
+    ],
+    [
+      "snippet",
+      "slices.SortFunc + cmp",
+      860,
+      480
+    ],
+    [
+      "snippet",
+      "map literál",
+      320,
+      180
+    ],
+    [
+      "snippet",
+      "errors.New sentinel",
+      480,
+      200
+    ],
+    [
+      "snippet",
+      "import řádek \"fmt\"",
+      140,
+      60
+    ]
+  ]
+}

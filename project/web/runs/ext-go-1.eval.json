@@ -1,0 +1,28 @@
+{
+  "name": "ext-go-1",
+  "variant": "go",
+  "ext": true,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "ext_visible": "8/8",
+  "ext_hidden": "6/6",
+  "files": 5,
+  "file_list": [
+    "handlers_budgets.go",
+    "handlers_import.go",
+    "handlers_ledger.go (changed)",
+    "server.go (changed)",
+    "store.go (changed)"
+  ],
+  "lines": 281,
+  "raw_o200k": 2451,
+  "code_o200k": 2290,
+  "turns": 25,
+  "cost_usd": 0.8545568000000001,
+  "out_tokens": 15329,
+  "in_tokens": 613966,
+  "wall_s": 131,
+  "raw_claude": 3767,
+  "code_claude": 3515
+}

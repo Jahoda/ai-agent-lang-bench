@@ -1,0 +1,18 @@
+{
+  "name": "go-3",
+  "lang": "go",
+  "build_ok": true,
+  "visible": "22/22",
+  "hidden": "15/15",
+  "files": 6,
+  "lines": 760,
+  "raw_o200k": 6224,
+  "code_o200k": 5897,
+  "turns": 17,
+  "cost_usd": 0.6856500000000001,
+  "out_tokens": 15997,
+  "in_tokens": 498154,
+  "wall_s": 130,
+  "raw_claude": 9910,
+  "code_claude": 9368
+}

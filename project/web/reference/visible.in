@@ -1,0 +1,423 @@
+### health and unknown routes
+> GET /health
+> GET /nope
+> GET /accounts/x/y/z
+
+### register and login
+> POST /users
+{"email": "Alice@Example.com", "password": "password1"}
+> POST /users
+{"email": "alice@example.COM", "password": "password2"}
+> POST /users
+{"email": "bob@example.com", "password": "password2"}
+> POST /tokens
+{"email": "ALICE@example.com", "password": "password1"}
+= a
+> GET /me @a
+> POST /tokens
+{"email": "alice@example.com", "password": "wrong-password"}
+> POST /tokens
+{"email": "nobody@example.com", "password": "password1"}
+> POST /tokens
+{"email": "", "password": null}
+
+### registration validation
+> POST /users
+{}
+> POST /users
+{"email": "not-an-email", "password": "short"}
+> POST /users
+{"email": 5, "password": ["password1"]}
+> POST /users
+{"email": "a@b.c", "password": "12345678"}
+> POST /users
+{"email": "x@y.cz", "password": "1234567890123456789012345678901234567890123456789012345678901234567890123"}
+
+### bad request bodies
+> POST /users raw
+{"email": 
+> POST /users raw
+["a@b.cz", "password1"]
+> POST /users
+> POST /tokens raw
+nonsense
+
+### authentication required
+> GET /me
+> GET /me @@
+> GET /me @@not-a-token
+> GET /accounts
+> POST /accounts
+{"name": "main", "currency": "CZK"}
+> DELETE /transactions/1
+
+### logout revokes only the used token
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= t1
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= t2
+> DELETE /tokens/current @t1
+> GET /me @t1
+> GET /me @t2
+
+### rates
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> GET /rates @a
+> PUT /rates/EUR @a
+{"rate": "25.31"}
+> PUT /rates/USD @a
+{"rate": "23"}
+> PUT /rates/EUR @a
+{"rate": "25.2"}
+> GET /rates @a
+> PUT /rates/eur @a
+{"rate": "1"}
+> PUT /rates/CZK @a
+{"rate": "1"}
+> PUT /rates/GBP @a
+{"rate": "0"}
+> PUT /rates/GBP @a
+{"rate": "1.1234567"}
+> PUT /rates/GBP @a
+{"rate": 1.5}
+> PUT /rates/GBP @a
+{}
+> PUT /rates/EURO @a
+{"rate": ""}
+> PUT /rates/GBP @a raw
+{bad json
+
+### accounts
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "Main", "currency": "czk"}
+> POST /accounts @a
+{"name": "travel", "currency": "EUR"}
+> PUT /rates/EUR @a
+{"rate": "25"}
+> POST /accounts @a
+{"name": "travel", "currency": "EUR"}
+> POST /accounts @a
+{"name": "1bad"}
+> POST /accounts @a
+{"name": "a-very-long-but-valid_name_32ch", "currency": "CZK"}
+> GET /accounts @a
+> GET /accounts/main @a
+> GET /accounts/nobody @a
+
+### transactions add and get
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-15", "amount": "-250.5", "category": "food", "note": "lunch with team"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-10", "amount": "30000", "category": "salary"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-15", "amount": "-99.99", "category": "food", "note": null}
+> GET /transactions/2 @a
+> GET /transactions/99 @a
+> GET /transactions/abc @a
+> POST /accounts/nobody/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "food"}
+> GET /accounts/main @a
+
+### transaction validation
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{}
+> POST /accounts/main/transactions @a
+{"date": "2026-02-30", "amount": "1.234", "category": "Food", "note": 5}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "0.00", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-0", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "+5", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": ".5", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": 5, "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2024-02-29", "amount": "1", "category": "misc"}
+> POST /accounts/main/transactions @a
+{"date": "1900-02-29", "amount": "1", "category": "misc"}
+> POST /accounts/main/transactions @a
+{"date": "2026-04-31", "amount": "1", "category": "misc"}
+> POST /accounts/main/transactions @a raw
+not json
+
+### list filters and pagination
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-10", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-31", "amount": "-20", "category": "rent"}
+> POST /accounts/main/transactions @a
+{"date": "2026-02-01", "amount": "-30", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-02-15", "amount": "-40", "category": "fun"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-50", "category": "food"}
+> GET /accounts/main/transactions @a
+> GET /accounts/main/transactions?from=2026-01-31 @a
+> GET /accounts/main/transactions?to=2026-01-31&category=food @a
+> GET /accounts/main/transactions?category=food&from=2026-01-15&to=2026-12-31 @a
+> GET /accounts/main/transactions?per_page=2 @a
+> GET /accounts/main/transactions?per_page=2&page=3 @a
+> GET /accounts/main/transactions?per_page=2&page=4 @a
+> GET /accounts/main/transactions?from=&category= @a
+> GET /accounts/main/transactions?from=2026-13-01&category=BAD&page=0&per_page=101 @a
+> GET /accounts/main/transactions?page=01&per_page=-1 @a
+> GET /accounts/nobody/transactions @a
+
+### delete and ids are never reused
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-10", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-02", "amount": "-20", "category": "food"}
+> DELETE /transactions/2 @a
+> DELETE /transactions/2 @a
+> DELETE /transactions/0 @a
+> POST /accounts/main/transactions @a
+{"date": "2026-01-03", "amount": "-30", "category": "food"}
+> GET /accounts/main/transactions @a
+
+### transfer same currency
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "savings", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1000", "category": "salary"}
+> POST /transfers @a
+{"from": "main", "to": "savings", "date": "2026-01-05", "amount": "250.25"}
+> GET /accounts @a
+> GET /transactions/3 @a
+
+### transfer with conversion
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> PUT /rates/EUR @a
+{"rate": "25.31"}
+> PUT /rates/USD @a
+{"rate": "23.456"}
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "euro", "currency": "EUR"}
+> POST /accounts @a
+{"name": "dollar", "currency": "USD"}
+> POST /transfers @a
+{"from": "main", "to": "euro", "date": "2026-03-01", "amount": "1000"}
+> POST /transfers @a
+{"from": "euro", "to": "dollar", "date": "2026-03-02", "amount": "10"}
+> POST /transfers @a
+{"from": "dollar", "to": "main", "date": "2026-03-03", "amount": "0.01"}
+> GET /accounts @a
+> GET /accounts?currency=EUR @a
+
+### transfer validation
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /transfers @a
+{}
+> POST /transfers @a
+{"from": "nobody", "to": "main", "date": "2026-02-29", "amount": "1.001"}
+> POST /transfers @a
+{"from": "main", "to": "main", "date": "2026-01-01", "amount": "5"}
+> POST /transfers @a
+{"from": "main", "to": "main", "date": "2026-01-01", "amount": "-5"}
+> POST /transfers @a
+{"from": "main", "to": "nobody", "date": "2026-01-01", "amount": "0"}
+> GET /accounts/main/transactions @a
+
+### delete transfer leg removes both
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "savings", "currency": "CZK"}
+> POST /transfers @a
+{"from": "main", "to": "savings", "date": "2026-01-05", "amount": "100"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-06", "amount": "-5", "category": "fee"}
+> DELETE /transactions/2 @a
+> GET /accounts/main/transactions @a
+> GET /accounts/savings/transactions @a
+> DELETE /transactions/1 @a
+
+### rounding half away from zero
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> PUT /rates/EUR @a
+{"rate": "0.5"}
+> PUT /rates/USD @a
+{"rate": "3"}
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "euro", "currency": "EUR"}
+> POST /accounts @a
+{"name": "dollar", "currency": "USD"}
+> POST /accounts/euro/transactions @a
+{"date": "2026-01-01", "amount": "0.01", "category": "misc"}
+> POST /accounts/dollar/transactions @a
+{"date": "2026-01-01", "amount": "-0.01", "category": "misc"}
+> GET /accounts @a
+> GET /accounts?currency=USD @a
+> POST /transfers @a
+{"from": "main", "to": "dollar", "date": "2026-01-02", "amount": "0.05"}
+
+### balance currency errors
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> GET /accounts?currency=eur @a
+> GET /accounts?currency=GBP @a
+> GET /accounts?currency=CZK @a
+
+### users do not see each other's data
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /users
+{"email": "b@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /tokens
+{"email": "b@x.cz", "password": "password1"}
+= b
+> PUT /rates/EUR @a
+{"rate": "25"}
+> POST /accounts @a
+{"name": "main", "currency": "EUR"}
+> POST /accounts @b
+{"name": "main", "currency": "EUR"}
+> POST /accounts @b
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "10", "category": "gift"}
+> POST /accounts/main/transactions @b
+{"date": "2026-01-01", "amount": "20", "category": "gift"}
+> GET /rates @b
+> GET /accounts @b
+> GET /transactions/1 @b
+> DELETE /transactions/1 @b
+> GET /transactions/1 @a
+> GET /reports/2026-01 @b
+
+### report
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> PUT /rates/EUR @a
+{"rate": "25"}
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @a
+{"name": "euro", "currency": "EUR"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "30000", "category": "salary"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-02", "amount": "-1200", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-03", "amount": "-300", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-04", "amount": "100", "category": "food", "note": "refund"}
+> POST /accounts/euro/transactions @a
+{"date": "2026-01-05", "amount": "-40", "category": "travel"}
+> POST /accounts/euro/transactions @a
+{"date": "2026-01-06", "amount": "-0.02", "category": "fees"}
+> POST /accounts/main/transactions @a
+{"date": "2026-02-01", "amount": "-999", "category": "food"}
+> POST /transfers @a
+{"from": "main", "to": "euro", "date": "2026-01-07", "amount": "2500"}
+> GET /reports/2026-01 @a
+> GET /reports/2026-02 @a
+> GET /reports/2026-03 @a
+> GET /reports/2026-13 @a
+> GET /reports/2026-1 @a
+
+### state survives a restart
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> PUT /rates/EUR @a
+{"rate": "25"}
+> POST /accounts @a
+{"name": "main", "currency": "EUR"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-5", "category": "food"}
+! restart
+> GET /me @a
+> GET /accounts @a
+> POST /accounts/main/transactions @a
+{"date": "2026-01-02", "amount": "-6", "category": "food"}

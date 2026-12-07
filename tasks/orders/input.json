@@ -1,0 +1,8 @@
+[
+  {"id": 1, "customer": "alice", "items": [{"sku": "A1", "qty": 2, "price": 9.99}, {"sku": "B2", "qty": 1, "price": 24.5}]},
+  {"id": 2, "customer": "bob", "items": [{"sku": "C3", "qty": 5, "price": 3.2}]},
+  {"id": 3, "customer": "alice", "items": [{"sku": "D4", "qty": 1, "price": 120.0}]},
+  {"id": 4, "customer": "carol", "items": [{"sku": "A1", "qty": 10, "price": 9.99}, {"sku": "E5", "qty": 3, "price": 15.75}]},
+  {"id": 5, "customer": "bob", "items": [{"sku": "F6", "qty": 2, "price": 49.9}]},
+  {"id": 6, "customer": "dave", "items": []}
+]

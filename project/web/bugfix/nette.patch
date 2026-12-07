@@ -1,0 +1,60 @@
+diff -ru -x vendor -x temp -x log -x data bugfix/clean/nette/app/Model/Money.php bugfix/base/nette/app/Model/Money.php
+--- bugfix/clean/nette/app/Model/Money.php	2026-12-06 12:13:38
++++ bugfix/base/nette/app/Model/Money.php	2026-12-07 14:23:53
+@@ -82,10 +82,10 @@
+ 	 */
+ 	private static function divideRounded(string $dividend, string $divisor): int
+ 	{
+-		$negative = str_starts_with($dividend, '-');
+-		$abs = ltrim($dividend, '-');
+-		$quotient = bcdiv(bcadd(bcmul($abs, '2'), $divisor), bcmul($divisor, '2'), 0);
+-		return $negative ? -(int) $quotient : (int) $quotient;
++		$numerator = bcadd(bcmul($dividend, '2'), $divisor);
++		$denominator = bcmul($divisor, '2');
++		$quotient = (int) bcdiv($numerator, $denominator, 0);
++		return bccomp(bcmod($numerator, $denominator), '0') < 0 ? $quotient - 1 : $quotient;
+ 	}
+ 
+ 
+diff -ru -x vendor -x temp -x log -x data bugfix/clean/nette/app/Model/ReportFacade.php bugfix/base/nette/app/Model/ReportFacade.php
+--- bugfix/clean/nette/app/Model/ReportFacade.php	2026-12-06 12:15:07
++++ bugfix/base/nette/app/Model/ReportFacade.php	2026-12-07 14:23:53
+@@ -21,8 +21,7 @@
+ 		$categories = [];
+ 		$total = ['income' => 0, 'expense' => 0, 'net' => 0];
+ 
+-		$rows = $this->transactions->findInMonth($userId, $month)
+-			->where('category != ?', TransactionRepository::TransferCategory);
++		$rows = $this->transactions->findInMonth($userId, $month);
+ 
+ 		foreach ($rows as $row) {
+ 			$amount = $this->converter->convert($userId, $row->amount, $row->account->currency, Money::BaseCurrency);
+diff -ru -x vendor -x temp -x log -x data bugfix/clean/nette/app/Model/TransactionRepository.php bugfix/base/nette/app/Model/TransactionRepository.php
+--- bugfix/clean/nette/app/Model/TransactionRepository.php	2026-12-06 12:18:44
++++ bugfix/base/nette/app/Model/TransactionRepository.php	2026-12-07 14:23:53
+@@ -44,7 +44,6 @@
+ 	public function find(int $userId, int $id): ?ActiveRow
+ 	{
+ 		return $this->database->table('entry')
+-			->where('account.user_id', $userId)
+ 			->where('entry.id', $id)
+ 			->fetch();
+ 	}
+@@ -74,7 +73,7 @@
+ 
+ 		$rows = $selection
+ 			->order('date, id')
+-			->limit($perPage, ($page - 1) * $perPage)
++			->limit($perPage, $page * $perPage)
+ 			->fetchAll();
+ 
+ 		return [array_values($rows), $total];
+@@ -94,7 +93,7 @@
+ 	public function delete(ActiveRow $transaction): void
+ 	{
+ 		$this->database->table('entry')
+-			->where('id', array_filter([$transaction->id, $transaction->linked_id]))
++			->where('id', $transaction->id)
+ 			->delete();
+ 	}
+ 

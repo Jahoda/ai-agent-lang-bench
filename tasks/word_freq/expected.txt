@@ -1,0 +1,10 @@
+the 23
+dog 8
+fox 7
+and 5
+cat 5
+a 4
+quick 4
+not 3
+was 3
+watched 3

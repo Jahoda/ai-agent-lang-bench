@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "strict": true,
+    "outDir": "build/ts",
+    "rootDir": "tasks",
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["tasks/*/main.ts"]
+}

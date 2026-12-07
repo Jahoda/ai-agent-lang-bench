@@ -1,0 +1,24 @@
+{
+  "name": "fix-php-3",
+  "variant": "fix-php",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 3,
+  "file_list": [
+    "src/Controller/TransactionController.php (changed)",
+    "src/Domain/Money.php (changed)",
+    "src/Repository/TransactionRepository.php (changed)"
+  ],
+  "lines": 8,
+  "raw_o200k": 149,
+  "code_o200k": 149,
+  "turns": 5,
+  "cost_usd": 0.2372366,
+  "out_tokens": 2403,
+  "in_tokens": 195060,
+  "wall_s": 43,
+  "raw_claude": 251,
+  "code_claude": 251
+}

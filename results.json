@@ -1,0 +1,362 @@
+[
+  {
+    "task": "word_freq",
+    "lang": "Python",
+    "lines": 11,
+    "chars": 332,
+    "o200k_noindent": 87,
+    "o200k": 93,
+    "cl100k": 93,
+    "claude": 141
+  },
+  {
+    "task": "word_freq",
+    "lang": "TypeScript",
+    "lines": 12,
+    "chars": 426,
+    "o200k_noindent": 130,
+    "o200k": 136,
+    "cl100k": 132,
+    "claude": 204
+  },
+  {
+    "task": "word_freq",
+    "lang": "PHP",
+    "lines": 9,
+    "chars": 356,
+    "o200k_noindent": 110,
+    "o200k": 111,
+    "cl100k": 111,
+    "claude": 168
+  },
+  {
+    "task": "word_freq",
+    "lang": "Go",
+    "lines": 29,
+    "chars": 575,
+    "o200k_noindent": 164,
+    "o200k": 184,
+    "cl100k": 180,
+    "claude": 315
+  },
+  {
+    "task": "word_freq",
+    "lang": "Java",
+    "lines": 19,
+    "chars": 868,
+    "o200k_noindent": 161,
+    "o200k": 178,
+    "cl100k": 171,
+    "claude": 321
+  },
+  {
+    "task": "word_freq",
+    "lang": "Rust",
+    "lines": 20,
+    "chars": 653,
+    "o200k_noindent": 181,
+    "o200k": 199,
+    "cl100k": 194,
+    "claude": 300
+  },
+  {
+    "task": "orders",
+    "lang": "Python",
+    "lines": 21,
+    "chars": 670,
+    "o200k_noindent": 161,
+    "o200k": 173,
+    "cl100k": 173,
+    "claude": 269
+  },
+  {
+    "task": "orders",
+    "lang": "TypeScript",
+    "lines": 34,
+    "chars": 871,
+    "o200k_noindent": 216,
+    "o200k": 235,
+    "cl100k": 232,
+    "claude": 375
+  },
+  {
+    "task": "orders",
+    "lang": "PHP",
+    "lines": 23,
+    "chars": 753,
+    "o200k_noindent": 207,
+    "o200k": 218,
+    "cl100k": 217,
+    "claude": 324
+  },
+  {
+    "task": "orders",
+    "lang": "Go",
+    "lines": 49,
+    "chars": 1041,
+    "o200k_noindent": 281,
+    "o200k": 316,
+    "cl100k": 311,
+    "claude": 530
+  },
+  {
+    "task": "orders",
+    "lang": "Java",
+    "lines": 41,
+    "chars": 1392,
+    "o200k_noindent": 242,
+    "o200k": 277,
+    "cl100k": 272,
+    "claude": 466
+  },
+  {
+    "task": "orders",
+    "lang": "Rust",
+    "lines": 40,
+    "chars": 1068,
+    "o200k_noindent": 258,
+    "o200k": 286,
+    "cl100k": 282,
+    "claude": 478
+  },
+  {
+    "task": "bank",
+    "lang": "Python",
+    "lines": 61,
+    "chars": 2093,
+    "o200k_noindent": 412,
+    "o200k": 465,
+    "cl100k": 469,
+    "claude": 737
+  },
+  {
+    "task": "bank",
+    "lang": "TypeScript",
+    "lines": 65,
+    "chars": 1999,
+    "o200k_noindent": 438,
+    "o200k": 492,
+    "cl100k": 492,
+    "claude": 796
+  },
+  {
+    "task": "bank",
+    "lang": "PHP",
+    "lines": 80,
+    "chars": 2385,
+    "o200k_noindent": 537,
+    "o200k": 602,
+    "cl100k": 599,
+    "claude": 886
+  },
+  {
+    "task": "bank",
+    "lang": "Go",
+    "lines": 122,
+    "chars": 2534,
+    "o200k_noindent": 660,
+    "o200k": 722,
+    "cl100k": 728,
+    "claude": 1249
+  },
+  {
+    "task": "bank",
+    "lang": "Java",
+    "lines": 86,
+    "chars": 3113,
+    "o200k_noindent": 518,
+    "o200k": 597,
+    "cl100k": 580,
+    "claude": 993
+  },
+  {
+    "task": "bank",
+    "lang": "Rust",
+    "lines": 102,
+    "chars": 3217,
+    "o200k_noindent": 681,
+    "o200k": 766,
+    "cl100k": 768,
+    "claude": 1293
+  },
+  {
+    "task": "grid",
+    "lang": "Python",
+    "lines": 26,
+    "chars": 890,
+    "o200k_noindent": 247,
+    "o200k": 268,
+    "cl100k": 269,
+    "claude": 393
+  },
+  {
+    "task": "grid",
+    "lang": "TypeScript",
+    "lines": 36,
+    "chars": 1040,
+    "o200k_noindent": 317,
+    "o200k": 349,
+    "cl100k": 344,
+    "claude": 504
+  },
+  {
+    "task": "grid",
+    "lang": "PHP",
+    "lines": 32,
+    "chars": 1116,
+    "o200k_noindent": 334,
+    "o200k": 360,
+    "cl100k": 356,
+    "claude": 563
+  },
+  {
+    "task": "grid",
+    "lang": "Go",
+    "lines": 47,
+    "chars": 1004,
+    "o200k_noindent": 313,
+    "o200k": 348,
+    "cl100k": 345,
+    "claude": 524
+  },
+  {
+    "task": "grid",
+    "lang": "Java",
+    "lines": 49,
+    "chars": 1776,
+    "o200k_noindent": 409,
+    "o200k": 453,
+    "cl100k": 440,
+    "claude": 710
+  },
+  {
+    "task": "grid",
+    "lang": "Rust",
+    "lines": 45,
+    "chars": 1518,
+    "o200k_noindent": 397,
+    "o200k": 447,
+    "cl100k": 441,
+    "claude": 673
+  },
+  {
+    "task": "csv_stats",
+    "lang": "Python",
+    "lines": 14,
+    "chars": 502,
+    "o200k_noindent": 124,
+    "o200k": 132,
+    "cl100k": 133,
+    "claude": 213
+  },
+  {
+    "task": "csv_stats",
+    "lang": "TypeScript",
+    "lines": 27,
+    "chars": 941,
+    "o200k_noindent": 229,
+    "o200k": 246,
+    "cl100k": 243,
+    "claude": 389
+  },
+  {
+    "task": "csv_stats",
+    "lang": "PHP",
+    "lines": 14,
+    "chars": 474,
+    "o200k_noindent": 142,
+    "o200k": 147,
+    "cl100k": 145,
+    "claude": 221
+  },
+  {
+    "task": "csv_stats",
+    "lang": "Go",
+    "lines": 46,
+    "chars": 954,
+    "o200k_noindent": 263,
+    "o200k": 304,
+    "cl100k": 303,
+    "claude": 477
+  },
+  {
+    "task": "csv_stats",
+    "lang": "Java",
+    "lines": 37,
+    "chars": 1587,
+    "o200k_noindent": 313,
+    "o200k": 348,
+    "cl100k": 329,
+    "claude": 580
+  },
+  {
+    "task": "csv_stats",
+    "lang": "Rust",
+    "lines": 37,
+    "chars": 1312,
+    "o200k_noindent": 328,
+    "o200k": 364,
+    "cl100k": 363,
+    "claude": 549
+  },
+  {
+    "task": "shapes",
+    "lang": "Python",
+    "lines": 53,
+    "chars": 1513,
+    "o200k_noindent": 362,
+    "o200k": 399,
+    "cl100k": 400,
+    "claude": 605
+  },
+  {
+    "task": "shapes",
+    "lang": "TypeScript",
+    "lines": 58,
+    "chars": 1576,
+    "o200k_noindent": 377,
+    "o200k": 422,
+    "cl100k": 418,
+    "claude": 665
+  },
+  {
+    "task": "shapes",
+    "lang": "PHP",
+    "lines": 68,
+    "chars": 1879,
+    "o200k_noindent": 443,
+    "o200k": 490,
+    "cl100k": 483,
+    "claude": 729
+  },
+  {
+    "task": "shapes",
+    "lang": "Go",
+    "lines": 69,
+    "chars": 1694,
+    "o200k_noindent": 486,
+    "o200k": 524,
+    "cl100k": 520,
+    "claude": 852
+  },
+  {
+    "task": "shapes",
+    "lang": "Java",
+    "lines": 82,
+    "chars": 2669,
+    "o200k_noindent": 491,
+    "o200k": 575,
+    "cl100k": 563,
+    "claude": 890
+  },
+  {
+    "task": "shapes",
+    "lang": "Rust",
+    "lines": 77,
+    "chars": 1969,
+    "o200k_noindent": 517,
+    "o200k": 575,
+    "cl100k": 569,
+    "claude": 907
+  }
+]

@@ -1,0 +1,62 @@
+diff -ru -x data -x var -x temp -x storage -x vendor bugfix/clean/php/src/Controller/TransactionController.php bugfix/base/php/src/Controller/TransactionController.php
+--- bugfix/clean/php/src/Controller/TransactionController.php	2026-12-06 12:14:47
++++ bugfix/base/php/src/Controller/TransactionController.php	2026-12-07 14:27:28
+@@ -70,7 +70,7 @@
+ 
+         $page = $page === null ? 1 : (int) $page;
+         $perPage = $perPage === null ? self::DEFAULT_PER_PAGE : (int) $perPage;
+-        $offset = $page - 1 > intdiv(PHP_INT_MAX, $perPage) ? PHP_INT_MAX : ($page - 1) * $perPage;
++        $offset = $page > intdiv(PHP_INT_MAX, $perPage) ? PHP_INT_MAX : $page * $perPage;
+ 
+         $result = $this->transactions->search(
+             $account['id'],
+@@ -97,9 +97,6 @@
+         $this->db->transaction(function () use ($auth, $params): void {
+             $transaction = $this->findOrFail($auth, $params['id']);
+             $this->transactions->delete($transaction['id']);
+-            if ($transaction['linked_id'] !== null) {
+-                $this->transactions->delete($transaction['linked_id']);
+-            }
+         });
+         return Response::noContent();
+     }
+diff -ru -x data -x var -x temp -x storage -x vendor bugfix/clean/php/src/Domain/Money.php bugfix/base/php/src/Domain/Money.php
+--- bugfix/clean/php/src/Domain/Money.php	2026-12-06 12:13:14
++++ bugfix/base/php/src/Domain/Money.php	2026-12-07 14:27:28
+@@ -81,9 +81,11 @@
+     {
+         $quotient = bcdiv($dividend, $divisor, 0);
+         $remainder = bcsub($dividend, bcmul($quotient, $divisor));
+-        $twiceRemainder = ltrim(bcmul($remainder, '2'), '-');
++        $twiceRemainder = bcmul($remainder, '2');
+         if (bccomp($twiceRemainder, $divisor) >= 0) {
+-            $quotient = bcadd($quotient, str_starts_with($remainder, '-') ? '-1' : '1');
++            $quotient = bcadd($quotient, '1');
++        } elseif (bccomp($twiceRemainder, '-' . $divisor) < 0) {
++            $quotient = bcsub($quotient, '1');
+         }
+         return (int) $quotient;
+     }
+diff -ru -x data -x var -x temp -x storage -x vendor bugfix/clean/php/src/Repository/TransactionRepository.php bugfix/base/php/src/Repository/TransactionRepository.php
+--- bugfix/clean/php/src/Repository/TransactionRepository.php	2026-12-06 12:14:05
++++ bugfix/base/php/src/Repository/TransactionRepository.php	2026-12-07 14:27:28
+@@ -39,8 +39,8 @@
+     /** @return Transaction|null */
+     public function find(int $userId, int $id): ?array
+     {
+-        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE a.user_id = ? AND t.id = ?');
+-        $stmt->execute([$userId, $id]);
++        $stmt = $this->pdo->prepare(self::SELECT . ' WHERE t.id = ?');
++        $stmt->execute([$id]);
+         $row = $stmt->fetch();
+         return $row ? self::hydrate($row) : null;
+     }
+@@ -97,7 +97,7 @@
+     public function forMonth(int $userId, string $month): array
+     {
+         $stmt = $this->pdo->prepare(
+-            self::SELECT . " WHERE a.user_id = ? AND t.date LIKE ? AND t.category <> 'transfer'",
++            self::SELECT . ' WHERE a.user_id = ? AND t.date LIKE ?',
+         );
+         $stmt->execute([$userId, $month . '-%']);
+         return array_map(self::hydrate(...), $stmt->fetchAll());

@@ -1,0 +1,1 @@
+{"lang": "symfony", "run": "2", "turns": 72, "cost_usd": 2.500253, "input": 66, "cache_write": 101370, "cache_read": 2811345, "output": 56338, "wall_s": 537, "is_error": false}

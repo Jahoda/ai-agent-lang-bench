@@ -1,0 +1,13 @@
+#!/bin/sh
+# Usage: ./serve <port> <data-path>
+# Starts the ledger API on 127.0.0.1:<port>, keeping state in the SQLite file <data-path>.
+set -e
+if [ $# -ne 2 ]; then
+	echo "Usage: $0 <port> <data-path>" >&2
+	exit 1
+fi
+
+cd "$(dirname "$0")"
+export LEDGER_DATA_PATH="$2"
+php bin/console db:init > /dev/null
+exec php -S "127.0.0.1:$1" -t www www/index.php

@@ -1,0 +1,18 @@
+{
+  "name": "java-3",
+  "lang": "java",
+  "build_ok": true,
+  "visible": "22/22",
+  "hidden": "15/15",
+  "files": 14,
+  "lines": 960,
+  "raw_o200k": 8690,
+  "code_o200k": 8039,
+  "turns": 24,
+  "cost_usd": 0.8971888000000001,
+  "out_tokens": 23043,
+  "in_tokens": 501651,
+  "wall_s": 216,
+  "raw_claude": 14329,
+  "code_claude": 13317
+}

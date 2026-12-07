@@ -1,0 +1,20 @@
+#!/bin/sh
+# Usage: ./serve <port> <data-path>
+set -eu
+
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <port> <data-path>" >&2
+    exit 64
+fi
+
+ROOT=$(cd "$(dirname "$0")" && pwd)
+PORT=$1
+DATA_DIR=$(cd "$(dirname "$2")" && pwd)
+LEDGER_DATA_PATH="$DATA_DIR/$(basename "$2")"
+export LEDGER_DATA_PATH
+
+# Create the schema once, before accepting requests.
+php "$ROOT/bin/migrate.php"
+
+exec php -d display_errors=stderr -d log_errors=0 \
+    -S "127.0.0.1:$PORT" -t "$ROOT/public" "$ROOT/public/index.php"

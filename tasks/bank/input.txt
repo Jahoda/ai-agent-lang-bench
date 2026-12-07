@@ -1,0 +1,14 @@
+open alice 100
+open bob 50
+deposit alice 25
+withdraw bob 80
+transfer alice bob 60
+open alice 10
+withdraw carol 5
+deposit bob -5
+transfer bob alice 200
+open carol 0
+transfer bob carol 30
+deposit carol 15
+withdraw alice 65
+freeze bob

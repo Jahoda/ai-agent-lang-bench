@@ -1,0 +1,12 @@
+services:
+	- App\Core\RouterFactory::createRouter
+	- App\Console\InitSchemaCommand
+
+
+search:
+	-	in: %appDir%/Model
+		classes:
+			- *Facade
+			- *Repository
+			- *Converter
+			- *Authenticator

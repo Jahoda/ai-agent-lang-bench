@@ -1,0 +1,27 @@
+#!/bin/sh
+# Usage: ./serve <port> <data-path>
+# Starts the ledger API on 127.0.0.1:<port>, keeping all state in the SQLite file <data-path>.
+set -e
+
+if [ "$#" -ne 2 ]; then
+    echo "usage: $0 <port> <data-path>" >&2
+    exit 64
+fi
+
+cd "$(dirname "$0")"
+
+port="$1"
+touch "$2"
+data="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+
+export DB_CONNECTION=sqlite
+export DB_DATABASE="$data"
+export SESSION_DRIVER=array
+export CACHE_STORE=array
+export QUEUE_CONNECTION=sync
+export LOG_CHANNEL=stderr
+
+php artisan migrate --force --no-interaction >/dev/null
+
+cd public
+exec php -S "127.0.0.1:$port" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php

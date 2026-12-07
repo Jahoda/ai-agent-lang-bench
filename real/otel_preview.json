@@ -1,0 +1,44 @@
+{
+  "Go": {
+    "files": 27,
+    "raw_lines": 4637,
+    "raw_o200k": 41065,
+    "code_lines": 3172,
+    "code_o200k": 23317
+  },
+  "Java": {
+    "files": 67,
+    "raw_lines": 7711,
+    "raw_o200k": 65764,
+    "code_lines": 4780,
+    "code_o200k": 37655
+  },
+  "TypeScript": {
+    "files": 46,
+    "raw_lines": 3215,
+    "raw_o200k": 26176,
+    "code_lines": 2066,
+    "code_o200k": 16350
+  },
+  "Python": {
+    "files": 9,
+    "raw_lines": 3264,
+    "raw_o200k": 30589,
+    "code_lines": 2361,
+    "code_o200k": 19549
+  },
+  "PHP": {
+    "files": 56,
+    "raw_lines": 3552,
+    "raw_o200k": 30113,
+    "code_lines": 2917,
+    "code_o200k": 23727
+  },
+  "Rust": {
+    "files": 22,
+    "raw_lines": 5563,
+    "raw_o200k": 51825,
+    "code_lines": 3111,
+    "code_o200k": 25657
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "rust-2",
+  "lang": "rust",
+  "build_ok": true,
+  "visible": "22/22",
+  "hidden": "15/15",
+  "files": 7,
+  "lines": 842,
+  "raw_o200k": 7721,
+  "code_o200k": 7254,
+  "turns": 20,
+  "cost_usd": 0.8413587999999999,
+  "out_tokens": 20462,
+  "in_tokens": 611643,
+  "wall_s": 166,
+  "raw_claude": 12279,
+  "code_claude": 11538
+}

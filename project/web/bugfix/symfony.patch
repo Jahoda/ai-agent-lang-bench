@@ -1,0 +1,64 @@
+diff -ru -x vendor -x var -x data bugfix/clean/symfony/src/Controller/TransactionController.php bugfix/base/symfony/src/Controller/TransactionController.php
+--- bugfix/clean/symfony/src/Controller/TransactionController.php	2026-12-06 12:50:08
++++ bugfix/base/symfony/src/Controller/TransactionController.php	2026-12-07 14:22:20
+@@ -53,7 +53,7 @@
+             null !== $query->from ? new \DateTimeImmutable($query->from) : null,
+             null !== $query->to ? new \DateTimeImmutable($query->to) : null,
+             $query->category,
+-            ($page - 1) * $perPage,
++            $page * $perPage,
+             $perPage,
+         );
+ 
+diff -ru -x vendor -x var -x data bugfix/clean/symfony/src/Http/OwnedResourceValueResolver.php bugfix/base/symfony/src/Http/OwnedResourceValueResolver.php
+--- bugfix/clean/symfony/src/Http/OwnedResourceValueResolver.php	2026-12-06 12:16:05
++++ bugfix/base/symfony/src/Http/OwnedResourceValueResolver.php	2026-12-07 14:22:20
+@@ -35,7 +35,7 @@
+         $resource = match ($argument->getType()) {
+             Account::class => $this->accounts->findOneOwned($user, $value),
+             Transaction::class => ctype_digit($value) && \strlen($value) < 19
+-                ? $this->transactions->findOneOwned($user, (int) $value)
++                ? $this->transactions->find((int) $value)
+                 : null,
+             default => throw new \LogicException(\sprintf('Cannot resolve owned resources of type "%s".', $argument->getType())),
+         };
+diff -ru -x vendor -x var -x data bugfix/clean/symfony/src/Money/CurrencyConverter.php bugfix/base/symfony/src/Money/CurrencyConverter.php
+--- bugfix/clean/symfony/src/Money/CurrencyConverter.php	2026-12-06 12:15:11
++++ bugfix/base/symfony/src/Money/CurrencyConverter.php	2026-12-07 14:22:20
+@@ -46,8 +46,6 @@
+ 
+     private function round(string $dividend, string $divisor): int
+     {
+-        // Truncating to one extra digit is enough: the exact quotient is at least .5 away from
+-        // zero exactly when the truncated quotient is.
+-        return (int) bcround(bcdiv($dividend, $divisor, 1), 0, \RoundingMode::HalfAwayFromZero);
++        return (int) bcfloor(bcadd(bcdiv($dividend, $divisor, 6), '0.5', 6));
+     }
+ }
+diff -ru -x vendor -x var -x data bugfix/clean/symfony/src/Repository/TransactionRepository.php bugfix/base/symfony/src/Repository/TransactionRepository.php
+--- bugfix/clean/symfony/src/Repository/TransactionRepository.php	2026-12-06 12:14:56
++++ bugfix/base/symfony/src/Repository/TransactionRepository.php	2026-12-07 14:22:20
+@@ -75,11 +75,9 @@
+             ->join('t.account', 'a')
+             ->where('a.user = :user')
+             ->andWhere('t.date BETWEEN :from AND :to')
+-            ->andWhere('t.category <> :transfer')
+             ->setParameter('user', $user)
+             ->setParameter('from', $from, 'date_immutable')
+             ->setParameter('to', $to, 'date_immutable')
+-            ->setParameter('transfer', Transaction::TRANSFER_CATEGORY)
+             ->getQuery()
+             ->getResult();
+     }
+diff -ru -x vendor -x var -x data bugfix/clean/symfony/src/Service/Ledger.php bugfix/base/symfony/src/Service/Ledger.php
+--- bugfix/clean/symfony/src/Service/Ledger.php	2026-12-06 12:18:06
++++ bugfix/base/symfony/src/Service/Ledger.php	2026-12-07 14:22:20
+@@ -67,7 +67,7 @@
+     {
+         $this->entityManager->wrapInTransaction(function () use ($transaction): void {
+             if (null !== $transaction->getLinkedId()) {
+-                $linked = $this->transactions->find($transaction->getLinkedId());
++                $linked = $this->transactions->find($transaction->getId());
+                 if (null !== $linked) {
+                     $this->entityManager->remove($linked);
+                 }

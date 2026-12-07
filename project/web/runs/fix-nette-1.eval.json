@@ -1,0 +1,23 @@
+{
+  "name": "fix-nette-1",
+  "variant": "fix-nette",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 2,
+  "file_list": [
+    "app/Model/Money.php (changed)",
+    "app/Model/TransactionRepository.php (changed)"
+  ],
+  "lines": 9,
+  "raw_o200k": 193,
+  "code_o200k": 185,
+  "turns": 7,
+  "cost_usd": 0.2434794,
+  "out_tokens": 2353,
+  "in_tokens": 227102,
+  "wall_s": 46,
+  "raw_claude": 259,
+  "code_claude": 246
+}

@@ -1,0 +1,7 @@
+triangle 26.83
+rect 13.50
+circle 12.57
+rect 10.00
+triangle 6.00
+circle 0.79
+total 69.68

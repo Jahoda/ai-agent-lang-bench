@@ -1,0 +1,34 @@
+# see https://doc.nette.org/en/configuring
+
+# %dataPath% is a dynamic parameter provided by App\Bootstrap (LEDGER_DATA_PATH env variable)
+
+application:
+	catchExceptions: true
+	errorPresenter: Error
+	mapping: App\Presentation\*\**Presenter
+
+
+http:
+	# stateless JSON API: no SameSite helper cookie
+	disableNetteCookie: true
+
+
+database:
+	dsn: 'sqlite:%dataPath%'
+	options:
+		lazy: yes
+
+
+extensions:
+	console: Contributte\Console\DI\ConsoleExtension(%consoleMode%)
+
+
+console:
+	name: ledger
+	catchExceptions: false
+
+
+di:
+	export:
+		parameters: no
+		tags: no

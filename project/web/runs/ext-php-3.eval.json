@@ -1,0 +1,32 @@
+{
+  "name": "ext-php-3",
+  "variant": "php",
+  "ext": true,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "ext_visible": "8/8",
+  "ext_hidden": "6/6",
+  "files": 9,
+  "file_list": [
+    "src/App.php (changed)",
+    "src/Controller/BudgetController.php",
+    "src/Controller/TransactionController.php (changed)",
+    "src/Database.php (changed)",
+    "src/Domain/Csv.php",
+    "src/Domain/Validation.php (changed)",
+    "src/Http/ApiException.php (changed)",
+    "src/Http/Request.php (changed)",
+    "src/Repository/BudgetRepository.php"
+  ],
+  "lines": 265,
+  "raw_o200k": 2603,
+  "code_o200k": 2408,
+  "turns": 14,
+  "cost_usd": 0.6610751999999999,
+  "out_tokens": 9609,
+  "in_tokens": 588707,
+  "wall_s": 108,
+  "raw_claude": 3996,
+  "code_claude": 3729
+}

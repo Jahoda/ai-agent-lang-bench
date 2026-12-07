@@ -1,0 +1,33 @@
+{
+  "name": "ext-nette-3",
+  "variant": "nette",
+  "ext": true,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "ext_visible": "8/8",
+  "ext_hidden": "6/6",
+  "files": 10,
+  "file_list": [
+    "app/Console/InitSchemaCommand.php (changed)",
+    "app/Core/ApiException.php (changed)",
+    "app/Core/Csv.php",
+    "app/Core/RouterFactory.php (changed)",
+    "app/Core/Validation/Validator.php (changed)",
+    "app/Model/BudgetFacade.php",
+    "app/Model/BudgetRepository.php",
+    "app/Model/TransactionRepository.php (changed)",
+    "app/Presentation/Budget/BudgetPresenter.php",
+    "app/Presentation/Transaction/TransactionPresenter.php (changed)"
+  ],
+  "lines": 257,
+  "raw_o200k": 2784,
+  "code_o200k": 2423,
+  "turns": 30,
+  "cost_usd": 1.0152577999999999,
+  "out_tokens": 16390,
+  "in_tokens": 977574,
+  "wall_s": 168,
+  "raw_claude": 4040,
+  "code_claude": 3515
+}

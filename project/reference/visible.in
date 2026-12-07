@@ -1,0 +1,264 @@
+### usage errors
+$$
+$$ ledger.db rate list
+$ frobnicate
+$ rate
+$ rate set EUR
+$ tx list main extra
+$ balance --in
+$ balance --currency EUR
+$ report 2026-01 --x 1
+
+### empty state
+$ rate list
+$ balance
+$ report 2026-01
+$ budget check 2026-01
+
+### rates
+$ rate set EUR 25.31
+$ rate set USD 23
+$ rate set EUR 25.2
+$ rate list
+$ rate set eur 1
+$ rate set CZK 1
+$ rate set GBP 0
+$ rate set GBP 1.1234567
+$ rate set GBP abc
+$ rate list
+
+### accounts
+$ account add main CZK
+$ account add Main CZK
+$ account add savings czk
+$ account add main CZK
+$ account add travel EUR
+$ rate set EUR 25
+$ account add travel EUR
+$ account add 1bad CZK
+$ account add a-very-long-but-valid_name_32ch CZK
+$ balance
+
+### tx add and list
+$ account add main CZK
+$ tx add main 2026-01-15 -250.5 food lunch with team
+$ tx add main 2026-01-10 30000 salary
+$ tx add main 2026-01-15 -99.99 food
+$ tx list main
+$ tx add nobody 2026-01-01 1 food
+$ tx add main 2026-02-30 1 food
+$ tx add main 2026-01-01 1.234 food
+$ tx add main 2026-01-01 0.00 food
+$ tx add main 2026-01-01 -0 food
+$ tx add main 2026-01-01 5 Food
+$ tx add main 2026-01-01 +5 food
+$ tx add main 2026-01-01 .5 food
+$ tx list main
+$ tx list nobody
+
+### leap years
+$ account add main CZK
+$ tx add main 2024-02-29 1 misc
+$ tx add main 2023-02-29 1 misc
+$ tx add main 2000-02-29 1 misc
+$ tx add main 1900-02-29 1 misc
+$ tx add main 2026-04-31 1 misc
+
+### tx list filters
+$ account add main CZK
+$ tx add main 2026-01-01 -10 food
+$ tx add main 2026-01-31 -20 rent
+$ tx add main 2026-02-01 -30 food
+$ tx add main 2026-02-15 -40 fun
+$ tx list main --from 2026-01-31
+$ tx list main --to 2026-01-31
+$ tx list main --category food
+$ tx list main --category food --from 2026-01-15 --to 2026-12-31
+$ tx list main --to 2026-02-01 --from 2026-01-02
+$ tx list main --from 2026-13-01
+$ tx list main --category BAD
+$ tx list main --from 2026-01-01 --from 2026-02-01
+
+### delete
+$ account add main CZK
+$ tx add main 2026-01-01 -10 food
+$ tx add main 2026-01-02 -20 food
+$ tx delete 1
+$ tx delete 1
+$ tx delete abc
+$ tx delete 0
+$ tx add main 2026-01-03 -30 food
+$ tx list main
+
+### transfer same currency
+$ account add main CZK
+$ account add savings CZK
+$ tx add main 2026-01-01 1000 salary
+$ transfer main savings 2026-01-05 250.25
+$ tx list main
+$ tx list savings
+$ balance
+
+### transfer with conversion
+$ rate set EUR 25.31
+$ rate set USD 23.456
+$ account add main CZK
+$ account add euro EUR
+$ account add dollar USD
+$ transfer main euro 2026-03-01 1000
+$ transfer euro dollar 2026-03-02 10
+$ transfer dollar main 2026-03-03 0.01
+$ tx list euro
+$ tx list dollar
+$ balance
+$ balance --in EUR
+
+### transfer errors
+$ rate set EUR 25
+$ account add main CZK
+$ account add euro EUR
+$ transfer nobody main 2026-01-01 1
+$ transfer main nobody 2026-01-01 1
+$ transfer main main 2026-01-01 1
+$ transfer main euro 2026-02-29 1
+$ transfer main euro 2026-01-01 1.001
+$ transfer main euro 2026-01-01 -5
+$ transfer main euro 2026-01-01 0
+$ tx list main
+
+### delete transfer leg removes both
+$ account add main CZK
+$ account add savings CZK
+$ transfer main savings 2026-01-05 100
+$ tx add main 2026-01-06 -5 fee
+$ tx delete 2
+$ tx list main
+$ tx list savings
+$ tx delete 1
+
+### rounding half away from zero
+$ rate set EUR 0.5
+$ rate set USD 3
+$ account add main CZK
+$ account add euro EUR
+$ account add dollar USD
+$ tx add euro 2026-01-01 0.01 misc
+$ tx add dollar 2026-01-01 -0.01 misc
+$ balance
+$ balance --in USD
+$ transfer main dollar 2026-01-02 0.05
+$ tx list dollar
+
+### balance errors
+$ account add main CZK
+$ balance --in eur
+$ balance --in GBP
+$ balance --in CZK
+
+### import ok
+@ file bank.csv
+date,amount,category,note
+2026-01-03,-120.50,food,"Groceries, weekly"
+2026-01-01,45000,salary,
+2026-01-05,-80,fun,"Cinema ""Dune"""
+@ end
+$ account add main CZK
+$ tx import main bank.csv
+$ tx list main
+
+### import errors import nothing
+@ file bad.csv
+date,amount,category,note
+2026-01-03,-120.50,food,ok
+
+2026-02-30,1,food,bad date
+2026-01-01,1.234,food,bad amount
+2026-01-01,0,food,zero
+2026-01-01,5,Food,bad category
+2026-01-01,5,food
+2026-01-01,5,food,note,extra
+"2026-01-01",5,food,"quoted, fine"
+@ end
+$ account add main CZK
+$ tx import main bad.csv
+$ tx list main
+
+### import header and file errors
+@ file noheader.csv
+2026-01-01,5,food,x
+@ end
+@ file empty.csv
+@ end
+@ file onlyheader.csv
+date,amount,category,note
+@ end
+$ account add main CZK
+$ tx import nobody noheader.csv
+$ tx import main missing.csv
+$ tx import main noheader.csv
+$ tx import main onlyheader.csv
+
+### import crlf
+@ file win.csv
+date,amount,category,note\r
+2026-01-01,-1,food,a\r
+2026-01-02,-2,food,"b,c"\r
+@ end
+$ account add main CZK
+$ tx import main win.csv
+$ tx list main
+
+### import ids continue
+@ file a.csv
+date,amount,category,note
+2026-01-02,-2,food,second
+2026-01-01,-1,food,first
+@ end
+$ account add main CZK
+$ tx add main 2026-01-01 -5 food
+$ tx import main a.csv
+$ tx add main 2026-01-01 -6 food
+$ tx list main
+
+### report
+$ rate set EUR 25
+$ account add main CZK
+$ account add euro EUR
+$ tx add main 2026-01-01 30000 salary
+$ tx add main 2026-01-02 -1200 food
+$ tx add main 2026-01-03 -300 food
+$ tx add main 2026-01-04 100 food refund
+$ tx add euro 2026-01-05 -40 travel
+$ tx add euro 2026-01-06 -0.02 fees
+$ tx add main 2026-02-01 -999 food
+$ transfer main euro 2026-01-07 2500
+$ report 2026-01
+$ report 2026-02
+$ report 2026-03
+$ report 2026-13
+$ report 2026-1
+
+### budgets
+$ account add main CZK
+$ budget set food 1000
+$ budget set rent 15000
+$ budget set fun 500
+$ budget set travel 200
+$ tx add main 2026-01-02 -799.99 food
+$ tx add main 2026-01-03 -15000 rent
+$ tx add main 2026-01-04 -400 fun
+$ tx add main 2026-01-05 -150 travel
+$ tx add main 2026-01-06 200 travel refund
+$ budget check 2026-01
+$ tx add main 2026-01-07 -0.01 food
+$ budget set rent 14999.99
+$ budget check 2026-01
+$ budget check 2026-02
+
+### budget errors
+$ budget set Food 1
+$ budget set food abc
+$ budget set food 0
+$ budget set food -10
+$ budget check 2026-00
+$ budget check 2026-01

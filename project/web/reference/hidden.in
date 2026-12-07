@@ -1,0 +1,237 @@
+### hidden: check order route, auth, resource, body, validation
+> GET /missing/route
+> GET /accounts/nobody
+> POST /accounts/nobody/transactions raw
+{broken
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts/nobody/transactions @a raw
+{broken
+> POST /accounts @a raw
+{broken
+> PUT /rates/czk @a raw
+[1]
+
+### hidden: ids are global across users and never reused
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /users
+{"email": "b@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "b@x.cz", "password": "password1"}
+= b
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts @b
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-1", "category": "a"}
+> POST /accounts/main/transactions @b
+{"date": "2026-01-01", "amount": "-2", "category": "b"}
+> DELETE /transactions/2 @b
+> POST /transfers @a
+{"from": "main", "to": "main", "date": "2026-01-01", "amount": "1"}
+> POST /accounts @a
+{"name": "other", "currency": "CZK"}
+> POST /transfers @a
+{"from": "main", "to": "other", "date": "2026-01-01", "amount": "1"}
+> GET /transactions/4 @a
+> POST /accounts/main/transactions @b
+{"date": "2026-01-01", "amount": "-3", "category": "b"}
+
+### hidden: notes
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": ""}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "Příliš žluťoučký kůň \"úpěl\" ďábelské ódy"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "čččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččč"}
+> GET /accounts/main/transactions?per_page=100 @a
+
+### hidden: email and password limits
+> POST /users
+{"email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.cz", "password": "123456789012345678901234567890123456789012345678901234567890123456789012"}
+> POST /users
+{"email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.cz", "password": "1234567"}
+> POST /users
+{"email": "a b@c.cz", "password": "heslo heslo"}
+> POST /users
+{"email": "a@b@c.cz", "password": "žluťoučký"}
+
+### hidden: logout survives restart
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /tokens
+{"email": "A@X.CZ", "password": "password1"}
+= a2
+> DELETE /tokens/current @a
+! restart
+> GET /me @a
+> GET /me @a2
+> DELETE /tokens/current
+> POST /tokens
+{"email": "a@x.cz", "password": "PASSWORD1"}
+
+### hidden: multi-currency rounding chain
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> PUT /rates/EUR @a
+{"rate": "24.999999"}
+> PUT /rates/GBP @a
+{"rate": "29.123457"}
+> POST /accounts @a
+{"name": "e", "currency": "EUR"}
+> POST /accounts @a
+{"name": "g", "currency": "GBP"}
+> POST /accounts @a
+{"name": "c", "currency": "CZK"}
+> POST /accounts/e/transactions @a
+{"date": "2026-06-01", "amount": "123.45", "category": "in"}
+> POST /transfers @a
+{"from": "e", "to": "g", "date": "2026-06-02", "amount": "99.99"}
+> POST /transfers @a
+{"from": "g", "to": "c", "date": "2026-06-03", "amount": "7.77"}
+> GET /accounts @a
+> GET /accounts?currency=GBP @a
+> GET /reports/2026-06 @a
+> PUT /rates/EUR @a
+{"rate": "30"}
+> GET /accounts?currency=EUR @a
+
+### hidden: negative rounding in report
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> PUT /rates/EUR @a
+{"rate": "0.5"}
+> POST /accounts @a
+{"name": "e", "currency": "EUR"}
+> POST /accounts/e/transactions @a
+{"date": "2026-01-01", "amount": "-0.01", "category": "a"}
+> POST /accounts/e/transactions @a
+{"date": "2026-01-01", "amount": "-0.03", "category": "b"}
+> GET /reports/2026-01 @a
+
+### hidden: report ties and month boundaries
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-01", "amount": "-50", "category": "zeta"}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-31", "amount": "-50", "category": "alpha"}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-15", "amount": "10", "category": "bonus"}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-15", "amount": "-10", "category": "bonus"}
+> POST /accounts/m/transactions @a
+{"date": "2026-06-30", "amount": "-7", "category": "alpha"}
+> POST /accounts/m/transactions @a
+{"date": "2026-08-01", "amount": "-7", "category": "alpha"}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-02", "amount": "-1", "category": "transfer"}
+> GET /reports/2026-07 @a
+> GET /reports/0000-00 @a
+
+### hidden: account validation types
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": 1, "currency": true}
+> POST /accounts @a
+{"name": "", "currency": ""}
+> POST /accounts @a
+{"name": "abcdefghijklmnopqrstuvwxyz0123456", "currency": "CZK"}
+> POST /accounts @a
+{"name": "x", "currency": "XXX"}
+> GET /accounts @a
+
+### hidden: pagination with filters and restart
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-03", "amount": "-1", "category": "a"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-2", "category": "b"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-02", "amount": "-3", "category": "a"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-4", "category": "a"}
+! restart
+> GET /accounts/m/transactions?category=a&per_page=1&page=2 @a
+> GET /accounts/m/transactions?per_page=100&page=1&to=2026-03-02 @a
+> GET /accounts/m/transactions?per_page=0 @a
+> GET /accounts/m/transactions?page=x&from=2026-02-29 @a
+
+### hidden: transaction lookups
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /accounts/m/transactions @a
+{"date": "2026-01-01", "amount": "-1", "category": "a"}
+> GET /transactions/0 @a
+> GET /transactions/-1 @a
+> GET /transactions/1.0 @a
+> DELETE /transactions/abc @a
+> GET /transactions/1 @a
+> DELETE /transactions/1 @a
+> GET /transactions/1 @a
+> GET /accounts/M @a
+
+### hidden: transfer cross-field only after field checks
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /transfers @a
+{"from": "m", "to": "m", "date": "2026-01-01", "amount": "1.5.5"}
+> POST /transfers @a
+{"from": 5, "to": "m", "date": "2026-01-01", "amount": "1"}
+> POST /transfers @a
+{"from": "m", "to": "m", "date": "x", "amount": "1"}
+> POST /transfers @a raw
+"text"

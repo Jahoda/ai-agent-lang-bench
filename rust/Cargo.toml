@@ -1,0 +1,32 @@
+[package]
+name = "token-bench"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "word_freq"
+path = "../tasks/word_freq/main.rs"
+
+[[bin]]
+name = "orders"
+path = "../tasks/orders/main.rs"
+
+[[bin]]
+name = "bank"
+path = "../tasks/bank/main.rs"
+
+[[bin]]
+name = "grid"
+path = "../tasks/grid/main.rs"
+
+[[bin]]
+name = "csv_stats"
+path = "../tasks/csv_stats/main.rs"
+
+[[bin]]
+name = "shapes"
+path = "../tasks/shapes/main.rs"

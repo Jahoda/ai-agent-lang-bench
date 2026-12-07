@@ -1,0 +1,1 @@
+{"lang": "laravel", "run": "1", "turns": 38, "cost_usd": 1.2243557999999999, "input": 40, "cache_write": 52052, "cache_read": 1199299, "output": 28396, "wall_s": 288, "is_error": false}

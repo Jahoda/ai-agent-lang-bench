@@ -1,0 +1,125 @@
+### hidden ext: budget exact thresholds
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> PUT /budgets/w @a
+{"limit": "100"}
+> PUT /budgets/o @a
+{"limit": "100"}
+> PUT /budgets/k @a
+{"limit": "100"}
+> PUT /budgets/z @a
+{"limit": "100"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-80", "category": "w"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-100.01", "category": "o"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-79.99", "category": "k"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-100", "category": "z"}
+> GET /budgets/2026-03/status @a
+
+### hidden ext: income only and transfer category
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "a", "currency": "CZK"}
+> POST /accounts @a
+{"name": "b", "currency": "CZK"}
+> PUT /budgets/side @a
+{"limit": "50"}
+> PUT /budgets/transfer @a
+{"limit": "10"}
+> POST /accounts/a/transactions @a
+{"date": "2026-04-01", "amount": "500", "category": "side"}
+> POST /transfers @a
+{"from": "a", "to": "b", "date": "2026-04-01", "amount": "100"}
+> GET /budgets/2026-04/status @a
+! restart
+> GET /budgets/2026-04/status @a
+
+### hidden ext: import quoting and ids
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /accounts/m/imports @a csv
+date,amount,category,note
+2026-08-01,-1,a,""
+2026-08-02,-2,b,"he said ""hi"", then left"
+2026-08-03,3,c,plain text
+> POST /accounts/m/transactions @a
+{"date": "2026-08-04", "amount": "-4", "category": "d"}
+> GET /accounts/m/transactions @a
+> GET /transactions/2 @a
+
+### hidden ext: import bad rows
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /accounts/m/imports @a csv
+date,amount,category,note
+2026-08-01,1,a,x
+x,1,a,x
+2026-08-01,x,a,x
+2026-08-01,1,A,x
+2026-08-01,-0.00,a,x
+2026-08-01,1,a
+2026-08-01,1,a,"unterminated
+2026-08-01,1,a,xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-08-01,1,a,"x"y
+> GET /accounts @a
+
+### hidden ext: import into foreign account and header variants
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /users
+{"email": "b@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "b@x.cz", "password": "password1"}
+= b
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+> POST /accounts/m/imports @b csv
+date,amount,category,note
+> POST /accounts/m/imports @a csv
+date,amount,category
+> POST /accounts/m/imports @a csv
+date,amount,category,note,
+> POST /accounts/m/imports @a csv
+date,amount,category,note
+2026-01-01,1,a,x
+> GET /accounts/m/transactions @b
+
+### hidden ext: budget month and path validation
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> GET /budgets/2026-00/status @a
+> GET /budgets/26-01/status @a
+> PUT /budgets/BAD @a
+{"limit": "abc"}
+> PUT /budgets/ok @a
+{"limit": "0.01"}
+> DELETE /budgets/missing @a
+> GET /budgets/2026-01/status @a

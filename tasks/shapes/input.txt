@@ -1,0 +1,6 @@
+circle 2
+rect 3 4.5
+triangle 3 4 5
+circle 0.5
+rect 10 1
+triangle 7 8 9

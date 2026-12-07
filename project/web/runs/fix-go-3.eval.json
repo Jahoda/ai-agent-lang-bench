@@ -1,0 +1,23 @@
+{
+  "name": "fix-go-3",
+  "variant": "fix-go",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 2,
+  "file_list": [
+    "handlers_ledger.go (changed)",
+    "money.go (changed)"
+  ],
+  "lines": 6,
+  "raw_o200k": 96,
+  "code_o200k": 96,
+  "turns": 6,
+  "cost_usd": 0.246006,
+  "out_tokens": 1721,
+  "in_tokens": 229420,
+  "wall_s": 24,
+  "raw_claude": 164,
+  "code_claude": 164
+}

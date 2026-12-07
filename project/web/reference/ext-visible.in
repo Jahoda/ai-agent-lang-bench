@@ -1,0 +1,178 @@
+### ext: budgets set, replace, delete
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> GET /budgets/2026-01/status @a
+> PUT /budgets/food @a
+{"limit": "1000"}
+> PUT /budgets/food @a
+{"limit": "1200.5"}
+> PUT /budgets/rent @a
+{"limit": "15000"}
+> DELETE /budgets/rent @a
+> DELETE /budgets/rent @a
+> GET /budgets/2026-01/status @a
+> PUT /budgets/Food @a
+{"limit": "0"}
+> PUT /budgets/food @a
+{"limit": "-10"}
+> PUT /budgets/food @a
+{"limit": 10}
+> PUT /budgets/food @a
+{}
+> PUT /budgets/food @a raw
+nope
+> PUT /budgets/food
+{"limit": "1"}
+
+### ext: budget status
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> PUT /budgets/food @a
+{"limit": "1000"}
+> PUT /budgets/rent @a
+{"limit": "15000"}
+> PUT /budgets/fun @a
+{"limit": "500"}
+> PUT /budgets/travel @a
+{"limit": "200"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-02", "amount": "-799.99", "category": "food"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-03", "amount": "-15000", "category": "rent"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-04", "amount": "-400", "category": "fun"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-05", "amount": "-150", "category": "travel"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-06", "amount": "200", "category": "travel", "note": "refund"}
+> GET /budgets/2026-01/status @a
+> POST /accounts/main/transactions @a
+{"date": "2026-01-07", "amount": "-0.01", "category": "food"}
+> PUT /budgets/rent @a
+{"limit": "14999.99"}
+> GET /budgets/2026-01/status @a
+> GET /budgets/2026-02/status @a
+> GET /budgets/2026-13/status @a
+
+### ext: budgets per user and converted
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /users
+{"email": "b@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "b@x.cz", "password": "password1"}
+= b
+> PUT /rates/EUR @a
+{"rate": "25"}
+> POST /accounts @a
+{"name": "e", "currency": "EUR"}
+> POST /accounts/e/transactions @a
+{"date": "2026-05-01", "amount": "-10", "category": "food"}
+> PUT /budgets/food @a
+{"limit": "300"}
+> PUT /budgets/food @b
+{"limit": "1"}
+> GET /budgets/2026-05/status @a
+> GET /budgets/2026-05/status @b
+> DELETE /budgets/food @b
+> GET /budgets/2026-05/status @a
+
+### ext: import ok
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-5", "category": "food"}
+> POST /accounts/main/imports @a csv
+date,amount,category,note
+2026-01-03,-120.50,food,"Groceries, weekly"
+2026-01-01,45000,salary,
+
+2026-01-05,-80,fun,"Cinema ""Dune"""
+> GET /accounts/main/transactions @a
+> GET /accounts @a
+
+### ext: import errors import nothing
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/imports @a csv
+date,amount,category,note
+2026-01-03,-120.50,food,ok
+
+2026-02-30,1,food,bad date
+2026-01-01,1.234,food,bad amount
+2026-01-01,0,food,zero
+2026-01-01,5,Food,bad category
+2026-01-01,5,food
+2026-01-01,5,food,note,extra
+"2026-01-01",5,food,"quoted, fine"
+2026-01-01,x,Food,first problem wins
+> GET /accounts/main/transactions @a
+
+### ext: import header, account and content type
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/nobody/imports @a csv
+date,amount,category,note
+> POST /accounts/main/imports @a
+{"date": "2026-01-01"}
+> POST /accounts/main/imports @a csv
+2026-01-01,5,food,x
+> POST /accounts/main/imports @a csv
+Date,Amount,Category,Note
+> POST /accounts/main/imports @a csv
+date,amount,category,note
+> POST /accounts/main/imports csv
+date,amount,category,note
+
+### ext: import crlf
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/imports @a csv
+date,amount,category,note\r
+2026-01-01,-1,food,a\r
+2026-01-02,-2,food,"b,c"\r
+> GET /accounts/main/transactions @a
+
+### ext: base features still work
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-5", "category": "food"}
+> GET /reports/2026-01 @a
+> GET /nope/nope @a

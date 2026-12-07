@@ -1,0 +1,25 @@
+{
+  "name": "fix-laravel-3",
+  "variant": "fix-laravel",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 4,
+  "file_list": [
+    "app/Http/Controllers/ReportController.php (changed)",
+    "app/Http/Controllers/TransactionController.php (changed)",
+    "app/Providers/AppServiceProvider.php (changed)",
+    "app/Support/Money.php (changed)"
+  ],
+  "lines": 13,
+  "raw_o200k": 180,
+  "code_o200k": 180,
+  "turns": 6,
+  "cost_usd": 0.21316979999999996,
+  "out_tokens": 1784,
+  "in_tokens": 220672,
+  "wall_s": 52,
+  "raw_claude": 277,
+  "code_claude": 277
+}

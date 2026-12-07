@@ -1,0 +1,33 @@
+{
+  "name": "laravel-3",
+  "lang": "laravel",
+  "build_ok": true,
+  "visible": "22/22",
+  "hidden": "15/15",
+  "files": 13,
+  "file_list": [
+    "app/Console/Commands/LedgerCommand.php",
+    "app/Ledger/CurrencyConverter.php",
+    "app/Ledger/Database/LedgerDatabase.php",
+    "app/Ledger/Exceptions/ImportFailedException.php",
+    "app/Ledger/Exceptions/LedgerException.php",
+    "app/Ledger/Exceptions/UsageException.php",
+    "app/Ledger/Ledger.php",
+    "app/Ledger/Support/CsvReader.php",
+    "app/Ledger/Support/Values.php",
+    "app/Models/Account.php",
+    "app/Models/Budget.php",
+    "app/Models/Rate.php",
+    "app/Models/Transaction.php"
+  ],
+  "lines": 669,
+  "raw_o200k": 7426,
+  "code_o200k": 6392,
+  "turns": 32,
+  "cost_usd": 1.064661,
+  "out_tokens": 24335,
+  "in_tokens": 1095863,
+  "wall_s": 243,
+  "raw_claude": 11104,
+  "code_claude": 9580
+}

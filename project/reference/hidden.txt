@@ -1,0 +1,260 @@
+### hidden: state survives between invocations and failures do not change it
+$ rate set EUR 24.5
+ok
+$ account add main CZK
+ok
+$ tx add main 2026-05-01 100 gift
+tx 1
+$ tx add main 2026-05-01 abc gift
+! error: invalid amount: abc
+? 1
+$ tx add main 2026-05-02 -40 food
+tx 2
+$ tx list main
+1 2026-05-01 100.00 gift
+2 2026-05-02 -40.00 food
+$ balance --in EUR
+main CZK 60.00
+total EUR 2.45
+
+### hidden: ids never reused after deleting the last one
+$ account add main CZK
+ok
+$ tx add main 2026-01-01 -1 a
+tx 1
+$ tx add main 2026-01-01 -2 b
+tx 2
+$ tx delete 2
+ok
+$ tx add main 2026-01-01 -3 c
+tx 3
+$ tx list main
+1 2026-01-01 -1.00 a
+3 2026-01-01 -3.00 c
+
+### hidden: multi-currency rounding chain
+$ rate set EUR 24.999999
+ok
+$ rate set GBP 29.123457
+ok
+$ account add e EUR
+ok
+$ account add g GBP
+ok
+$ account add c CZK
+ok
+$ tx add e 2026-06-01 123.45 in
+tx 1
+$ transfer e g 2026-06-02 99.99
+tx 2 3
+$ transfer g c 2026-06-03 7.77
+tx 4 5
+$ balance
+c CZK 226.29
+e EUR 23.46
+g GBP 78.06
+total CZK 3086.17
+$ balance --in GBP
+c CZK 226.29
+e EUR 23.46
+g GBP 78.06
+total GBP 105.97
+$ report 2026-06
+in 3086.25 0.00 3086.25
+total 3086.25 0.00 3086.25
+
+### hidden: negative rounding half away from zero
+$ rate set EUR 0.5
+ok
+$ account add e EUR
+ok
+$ tx add e 2026-01-01 -0.01 a
+tx 1
+$ tx add e 2026-01-01 -0.03 b
+tx 2
+$ report 2026-01
+b 0.00 -0.02 -0.02
+a 0.00 -0.01 -0.01
+total 0.00 -0.03 -0.03
+
+### hidden: report sorting ties by category
+$ account add m CZK
+ok
+$ tx add m 2026-07-01 -50 zeta
+tx 1
+$ tx add m 2026-07-01 -50 alpha
+tx 2
+$ tx add m 2026-07-01 -50 mid
+tx 3
+$ tx add m 2026-07-01 10 bonus
+tx 4
+$ tx add m 2026-07-01 -10 bonus
+tx 5
+$ report 2026-07
+alpha 0.00 -50.00 -50.00
+mid 0.00 -50.00 -50.00
+zeta 0.00 -50.00 -50.00
+bonus 10.00 -10.00 0.00
+total 10.00 -160.00 -150.00
+
+### hidden: month boundaries
+$ account add m CZK
+ok
+$ tx add m 2026-01-31 -1 a
+tx 1
+$ tx add m 2026-02-01 -2 a
+tx 2
+$ tx add m 2025-12-31 -4 a
+tx 3
+$ report 2026-01
+a 0.00 -1.00 -1.00
+total 0.00 -1.00 -1.00
+$ budget set a 2
+ok
+$ budget check 2026-02
+a 2.00 2.00 0.00 WARN
+
+### hidden: budget exact thresholds
+$ account add m CZK
+ok
+$ budget set w 100
+ok
+$ budget set o 100
+ok
+$ budget set k 100
+ok
+$ budget set z 100
+ok
+$ tx add m 2026-03-01 -80 w
+tx 1
+$ tx add m 2026-03-01 -100.01 o
+tx 2
+$ tx add m 2026-03-01 -79.99 k
+tx 3
+$ tx add m 2026-03-01 -100 z
+tx 4
+$ budget check 2026-03
+k 79.99 100.00 20.01 OK
+o 100.01 100.00 -0.01 OVER
+w 80.00 100.00 20.00 WARN
+z 100.00 100.00 0.00 WARN
+
+### hidden: income only category has zero spent
+$ account add m CZK
+ok
+$ budget set side 50
+ok
+$ tx add m 2026-04-01 500 side
+tx 1
+$ budget check 2026-04
+side 0.00 50.00 50.00 OK
+
+### hidden: transfer excluded from budget
+$ account add a CZK
+ok
+$ account add b CZK
+ok
+$ budget set transfer 10
+ok
+$ transfer a b 2026-04-01 100
+tx 1 2
+$ budget check 2026-04
+transfer 0.00 10.00 10.00 OK
+$ report 2026-04
+total 0.00 0.00 0.00
+
+### hidden: import with quoted empty and escaped quotes
+@ file q.csv
+date,amount,category,note
+2026-08-01,-1,a,""
+2026-08-02,-2,b,"he said ""hi"", then left"
+2026-08-03,3,c,plain text
+@ end
+$ account add m CZK
+ok
+$ tx import m q.csv
+imported 3
+$ tx list m
+1 2026-08-01 -1.00 a
+2 2026-08-02 -2.00 b he said "hi", then left
+3 2026-08-03 3.00 c plain text
+
+### hidden: import reports every bad row in order
+@ file bad.csv
+date,amount,category,note
+2026-08-01,1,a,x
+x,1,a,x
+2026-08-01,x,a,x
+2026-08-01,1,A,x
+2026-08-01,-0.00,a,x
+2026-08-01,1,a
+@ end
+$ account add m CZK
+ok
+$ tx import m bad.csv
+! error: line 3: invalid date: x
+! error: line 4: invalid amount: x
+! error: line 5: invalid category: A
+! error: line 6: amount must not be zero
+! error: line 7: expected 4 fields
+? 1
+$ balance
+m CZK 0.00
+total CZK 0.00
+
+### hidden: wrong header variants
+@ file h1.csv
+date,amount,category
+@ end
+@ file h2.csv
+Date,Amount,Category,Note
+@ end
+$ account add m CZK
+ok
+$ tx import m h1.csv
+! error: invalid header
+? 1
+$ tx import m h2.csv
+! error: invalid header
+? 1
+
+### hidden: tx add arity and note joining
+$ account add m CZK
+ok
+$ tx add m 2026-01-01 5
+! error: usage
+? 2
+$ tx add m 2026-01-01 5 cat a b c
+tx 1
+$ tx list m
+1 2026-01-01 5.00 cat a b c
+
+### hidden: list filters with no results and order by date then id
+$ account add m CZK
+ok
+$ tx add m 2026-01-02 -1 a
+tx 1
+$ tx add m 2026-01-01 -2 a
+tx 2
+$ tx add m 2026-01-02 -3 a
+tx 3
+$ tx list m
+2 2026-01-01 -2.00 a
+1 2026-01-02 -1.00 a
+3 2026-01-02 -3.00 a
+$ tx list m --category b
+$ tx list m --from 2026-02-01
+
+### hidden: usage beats validation
+$ account add BAD
+! error: usage
+? 2
+$ transfer a b c
+! error: usage
+? 2
+$ budget check
+! error: usage
+? 2
+$ tx delete 1 2
+! error: usage
+? 2

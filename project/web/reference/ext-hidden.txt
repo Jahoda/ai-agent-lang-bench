@@ -1,0 +1,229 @@
+### hidden ext: budget exact thresholds
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> PUT /budgets/w @a
+{"limit": "100"}
+< 200
+{"category": "w", "limit": "100.00"}
+> PUT /budgets/o @a
+{"limit": "100"}
+< 200
+{"category": "o", "limit": "100.00"}
+> PUT /budgets/k @a
+{"limit": "100"}
+< 200
+{"category": "k", "limit": "100.00"}
+> PUT /budgets/z @a
+{"limit": "100"}
+< 200
+{"category": "z", "limit": "100.00"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-80", "category": "w"}
+< 201
+{"id": 1, "account": "m", "date": "2026-03-01", "amount": "-80.00", "category": "w", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-100.01", "category": "o"}
+< 201
+{"id": 2, "account": "m", "date": "2026-03-01", "amount": "-100.01", "category": "o", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-79.99", "category": "k"}
+< 201
+{"id": 3, "account": "m", "date": "2026-03-01", "amount": "-79.99", "category": "k", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-100", "category": "z"}
+< 201
+{"id": 4, "account": "m", "date": "2026-03-01", "amount": "-100.00", "category": "z", "note": "", "linked_id": null}
+> GET /budgets/2026-03/status @a
+< 200
+{"month": "2026-03", "data": [{"category": "k", "spent": "79.99", "limit": "100.00", "remaining": "20.01", "status": "ok"}, {"category": "o", "spent": "100.01", "limit": "100.00", "remaining": "-0.01", "status": "over"}, {"category": "w", "spent": "80.00", "limit": "100.00", "remaining": "20.00", "status": "warn"}, {"category": "z", "spent": "100.00", "limit": "100.00", "remaining": "0.00", "status": "warn"}]}
+
+### hidden ext: income only and transfer category
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "a", "currency": "CZK"}
+< 201
+{"name": "a", "currency": "CZK", "balance": "0.00"}
+> POST /accounts @a
+{"name": "b", "currency": "CZK"}
+< 201
+{"name": "b", "currency": "CZK", "balance": "0.00"}
+> PUT /budgets/side @a
+{"limit": "50"}
+< 200
+{"category": "side", "limit": "50.00"}
+> PUT /budgets/transfer @a
+{"limit": "10"}
+< 200
+{"category": "transfer", "limit": "10.00"}
+> POST /accounts/a/transactions @a
+{"date": "2026-04-01", "amount": "500", "category": "side"}
+< 201
+{"id": 1, "account": "a", "date": "2026-04-01", "amount": "500.00", "category": "side", "note": "", "linked_id": null}
+> POST /transfers @a
+{"from": "a", "to": "b", "date": "2026-04-01", "amount": "100"}
+< 201
+{"from": {"id": 2, "account": "a", "date": "2026-04-01", "amount": "-100.00", "category": "transfer", "note": "to b", "linked_id": 3}, "to": {"id": 3, "account": "b", "date": "2026-04-01", "amount": "100.00", "category": "transfer", "note": "from a", "linked_id": 2}}
+> GET /budgets/2026-04/status @a
+< 200
+{"month": "2026-04", "data": [{"category": "side", "spent": "0.00", "limit": "50.00", "remaining": "50.00", "status": "ok"}, {"category": "transfer", "spent": "0.00", "limit": "10.00", "remaining": "10.00", "status": "ok"}]}
+! restart
+> GET /budgets/2026-04/status @a
+< 200
+{"month": "2026-04", "data": [{"category": "side", "spent": "0.00", "limit": "50.00", "remaining": "50.00", "status": "ok"}, {"category": "transfer", "spent": "0.00", "limit": "10.00", "remaining": "10.00", "status": "ok"}]}
+
+### hidden ext: import quoting and ids
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/m/imports @a csv
+date,amount,category,note
+2026-08-01,-1,a,""
+2026-08-02,-2,b,"he said ""hi"", then left"
+2026-08-03,3,c,plain text
+< 201
+{"imported": 3, "ids": [1, 2, 3]}
+> POST /accounts/m/transactions @a
+{"date": "2026-08-04", "amount": "-4", "category": "d"}
+< 201
+{"id": 4, "account": "m", "date": "2026-08-04", "amount": "-4.00", "category": "d", "note": "", "linked_id": null}
+> GET /accounts/m/transactions @a
+< 200
+{"data": [{"id": 1, "account": "m", "date": "2026-08-01", "amount": "-1.00", "category": "a", "note": "", "linked_id": null}, {"id": 2, "account": "m", "date": "2026-08-02", "amount": "-2.00", "category": "b", "note": "he said \"hi\", then left", "linked_id": null}, {"id": 3, "account": "m", "date": "2026-08-03", "amount": "3.00", "category": "c", "note": "plain text", "linked_id": null}, {"id": 4, "account": "m", "date": "2026-08-04", "amount": "-4.00", "category": "d", "note": "", "linked_id": null}], "page": 1, "per_page": 20, "total": 4}
+> GET /transactions/2 @a
+< 200
+{"id": 2, "account": "m", "date": "2026-08-02", "amount": "-2.00", "category": "b", "note": "he said \"hi\", then left", "linked_id": null}
+
+### hidden ext: import bad rows
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/m/imports @a csv
+date,amount,category,note
+2026-08-01,1,a,x
+x,1,a,x
+2026-08-01,x,a,x
+2026-08-01,1,A,x
+2026-08-01,-0.00,a,x
+2026-08-01,1,a
+2026-08-01,1,a,"unterminated
+2026-08-01,1,a,xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2026-08-01,1,a,"x"y
+< 422
+{"error": "import", "rows": [{"line": 3, "field": "date", "code": "invalid"}, {"line": 4, "field": "amount", "code": "invalid"}, {"line": 5, "field": "category", "code": "invalid"}, {"line": 6, "field": "amount", "code": "zero"}, {"line": 7, "field": null, "code": "field_count"}, {"line": 8, "field": null, "code": "field_count"}, {"line": 9, "field": "note", "code": "invalid"}, {"line": 10, "field": null, "code": "field_count"}]}
+> GET /accounts @a
+< 200
+{"data": [{"name": "m", "currency": "CZK", "balance": "0.00"}], "total": {"currency": "CZK", "amount": "0.00"}}
+
+### hidden ext: import into foreign account and header variants
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /users
+{"email": "b@x.cz", "password": "password1"}
+< 201
+{"id": 2, "email": "b@x.cz"}
+> POST /tokens
+{"email": "b@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= b
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/m/imports @b csv
+date,amount,category,note
+< 404
+{"error": "not_found"}
+> POST /accounts/m/imports @a csv
+date,amount,category
+< 422
+{"error": "invalid_header"}
+> POST /accounts/m/imports @a csv
+date,amount,category,note,
+< 422
+{"error": "invalid_header"}
+> POST /accounts/m/imports @a csv
+date,amount,category,note
+2026-01-01,1,a,x
+< 201
+{"imported": 1, "ids": [1]}
+> GET /accounts/m/transactions @b
+< 404
+{"error": "not_found"}
+
+### hidden ext: budget month and path validation
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> GET /budgets/2026-00/status @a
+< 422
+{"error": "validation", "fields": {"month": "invalid"}}
+> GET /budgets/26-01/status @a
+< 422
+{"error": "validation", "fields": {"month": "invalid"}}
+> PUT /budgets/BAD @a
+{"limit": "abc"}
+< 422
+{"error": "validation", "fields": {"category": "invalid", "limit": "invalid"}}
+> PUT /budgets/ok @a
+{"limit": "0.01"}
+< 200
+{"category": "ok", "limit": "0.01"}
+> DELETE /budgets/missing @a
+< 404
+{"error": "not_found"}
+> GET /budgets/2026-01/status @a
+< 200
+{"month": "2026-01", "data": [{"category": "ok", "spent": "0.00", "limit": "0.01", "remaining": "0.01", "status": "ok"}]}

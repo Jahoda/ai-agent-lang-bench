@@ -1,0 +1,462 @@
+### hidden: check order route, auth, resource, body, validation
+> GET /missing/route
+< 404
+{"error": "not_found"}
+> GET /accounts/nobody
+< 401
+{"error": "unauthenticated"}
+> POST /accounts/nobody/transactions raw
+{broken
+< 401
+{"error": "unauthenticated"}
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts/nobody/transactions @a raw
+{broken
+< 404
+{"error": "not_found"}
+> POST /accounts @a raw
+{broken
+< 400
+{"error": "bad_request"}
+> PUT /rates/czk @a raw
+[1]
+< 400
+{"error": "bad_request"}
+
+### hidden: ids are global across users and never reused
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /users
+{"email": "b@x.cz", "password": "password1"}
+< 201
+{"id": 2, "email": "b@x.cz"}
+> POST /tokens
+{"email": "b@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= b
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+< 201
+{"name": "main", "currency": "CZK", "balance": "0.00"}
+> POST /accounts @b
+{"name": "main", "currency": "CZK"}
+< 201
+{"name": "main", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "-1", "category": "a"}
+< 201
+{"id": 1, "account": "main", "date": "2026-01-01", "amount": "-1.00", "category": "a", "note": "", "linked_id": null}
+> POST /accounts/main/transactions @b
+{"date": "2026-01-01", "amount": "-2", "category": "b"}
+< 201
+{"id": 2, "account": "main", "date": "2026-01-01", "amount": "-2.00", "category": "b", "note": "", "linked_id": null}
+> DELETE /transactions/2 @b
+< 204
+> POST /transfers @a
+{"from": "main", "to": "main", "date": "2026-01-01", "amount": "1"}
+< 422
+{"error": "validation", "fields": {"to": "same_account"}}
+> POST /accounts @a
+{"name": "other", "currency": "CZK"}
+< 201
+{"name": "other", "currency": "CZK", "balance": "0.00"}
+> POST /transfers @a
+{"from": "main", "to": "other", "date": "2026-01-01", "amount": "1"}
+< 201
+{"from": {"id": 3, "account": "main", "date": "2026-01-01", "amount": "-1.00", "category": "transfer", "note": "to other", "linked_id": 4}, "to": {"id": 4, "account": "other", "date": "2026-01-01", "amount": "1.00", "category": "transfer", "note": "from main", "linked_id": 3}}
+> GET /transactions/4 @a
+< 200
+{"id": 4, "account": "other", "date": "2026-01-01", "amount": "1.00", "category": "transfer", "note": "from main", "linked_id": 3}
+> POST /accounts/main/transactions @b
+{"date": "2026-01-01", "amount": "-3", "category": "b"}
+< 201
+{"id": 5, "account": "main", "date": "2026-01-01", "amount": "-3.00", "category": "b", "note": "", "linked_id": null}
+
+### hidden: notes
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "main", "currency": "CZK"}
+< 201
+{"name": "main", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": ""}
+< 201
+{"id": 1, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "", "linked_id": null}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "Příliš žluťoučký kůň \"úpěl\" ďábelské ódy"}
+< 201
+{"id": 2, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "Příliš žluťoučký kůň \"úpěl\" ďábelské ódy", "linked_id": null}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+< 201
+{"id": 3, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "linked_id": null}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+< 422
+{"error": "validation", "fields": {"note": "invalid"}}
+> POST /accounts/main/transactions @a
+{"date": "2026-01-01", "amount": "1", "category": "a", "note": "čččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččč"}
+< 201
+{"id": 4, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "čččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččč", "linked_id": null}
+> GET /accounts/main/transactions?per_page=100 @a
+< 200
+{"data": [{"id": 1, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "", "linked_id": null}, {"id": 2, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "Příliš žluťoučký kůň \"úpěl\" ďábelské ódy", "linked_id": null}, {"id": 3, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "linked_id": null}, {"id": 4, "account": "main", "date": "2026-01-01", "amount": "1.00", "category": "a", "note": "čččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččč", "linked_id": null}], "page": 1, "per_page": 100, "total": 4}
+
+### hidden: email and password limits
+> POST /users
+{"email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.cz", "password": "123456789012345678901234567890123456789012345678901234567890123456789012"}
+< 201
+{"id": 1, "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.cz"}
+> POST /users
+{"email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.cz", "password": "1234567"}
+< 422
+{"error": "validation", "fields": {"email": "invalid", "password": "invalid"}}
+> POST /users
+{"email": "a b@c.cz", "password": "heslo heslo"}
+< 422
+{"error": "validation", "fields": {"email": "invalid"}}
+> POST /users
+{"email": "a@b@c.cz", "password": "žluťoučký"}
+< 422
+{"error": "validation", "fields": {"email": "invalid"}}
+
+### hidden: logout survives restart
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /tokens
+{"email": "A@X.CZ", "password": "password1"}
+< 201
+{"token": "*"}
+= a2
+> DELETE /tokens/current @a
+< 204
+! restart
+> GET /me @a
+< 401
+{"error": "unauthenticated"}
+> GET /me @a2
+< 200
+{"id": 1, "email": "a@x.cz"}
+> DELETE /tokens/current
+< 401
+{"error": "unauthenticated"}
+> POST /tokens
+{"email": "a@x.cz", "password": "PASSWORD1"}
+< 401
+{"error": "invalid_credentials"}
+
+### hidden: multi-currency rounding chain
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> PUT /rates/EUR @a
+{"rate": "24.999999"}
+< 200
+{"currency": "EUR", "rate": "24.999999"}
+> PUT /rates/GBP @a
+{"rate": "29.123457"}
+< 200
+{"currency": "GBP", "rate": "29.123457"}
+> POST /accounts @a
+{"name": "e", "currency": "EUR"}
+< 201
+{"name": "e", "currency": "EUR", "balance": "0.00"}
+> POST /accounts @a
+{"name": "g", "currency": "GBP"}
+< 201
+{"name": "g", "currency": "GBP", "balance": "0.00"}
+> POST /accounts @a
+{"name": "c", "currency": "CZK"}
+< 201
+{"name": "c", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/e/transactions @a
+{"date": "2026-06-01", "amount": "123.45", "category": "in"}
+< 201
+{"id": 1, "account": "e", "date": "2026-06-01", "amount": "123.45", "category": "in", "note": "", "linked_id": null}
+> POST /transfers @a
+{"from": "e", "to": "g", "date": "2026-06-02", "amount": "99.99"}
+< 201
+{"from": {"id": 2, "account": "e", "date": "2026-06-02", "amount": "-99.99", "category": "transfer", "note": "to g", "linked_id": 3}, "to": {"id": 3, "account": "g", "date": "2026-06-02", "amount": "85.83", "category": "transfer", "note": "from e", "linked_id": 2}}
+> POST /transfers @a
+{"from": "g", "to": "c", "date": "2026-06-03", "amount": "7.77"}
+< 201
+{"from": {"id": 4, "account": "g", "date": "2026-06-03", "amount": "-7.77", "category": "transfer", "note": "to c", "linked_id": 5}, "to": {"id": 5, "account": "c", "date": "2026-06-03", "amount": "226.29", "category": "transfer", "note": "from g", "linked_id": 4}}
+> GET /accounts @a
+< 200
+{"data": [{"name": "c", "currency": "CZK", "balance": "226.29"}, {"name": "e", "currency": "EUR", "balance": "23.46"}, {"name": "g", "currency": "GBP", "balance": "78.06"}], "total": {"currency": "CZK", "amount": "3086.17"}}
+> GET /accounts?currency=GBP @a
+< 200
+{"data": [{"name": "c", "currency": "CZK", "balance": "226.29"}, {"name": "e", "currency": "EUR", "balance": "23.46"}, {"name": "g", "currency": "GBP", "balance": "78.06"}], "total": {"currency": "GBP", "amount": "105.97"}}
+> GET /reports/2026-06 @a
+< 200
+{"month": "2026-06", "currency": "CZK", "categories": [{"category": "in", "income": "3086.25", "expense": "0.00", "net": "3086.25"}], "total": {"income": "3086.25", "expense": "0.00", "net": "3086.25"}}
+> PUT /rates/EUR @a
+{"rate": "30"}
+< 200
+{"currency": "EUR", "rate": "30.000000"}
+> GET /accounts?currency=EUR @a
+< 200
+{"data": [{"name": "c", "currency": "CZK", "balance": "226.29"}, {"name": "e", "currency": "EUR", "balance": "23.46"}, {"name": "g", "currency": "GBP", "balance": "78.06"}], "total": {"currency": "EUR", "amount": "106.78"}}
+
+### hidden: negative rounding in report
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> PUT /rates/EUR @a
+{"rate": "0.5"}
+< 200
+{"currency": "EUR", "rate": "0.500000"}
+> POST /accounts @a
+{"name": "e", "currency": "EUR"}
+< 201
+{"name": "e", "currency": "EUR", "balance": "0.00"}
+> POST /accounts/e/transactions @a
+{"date": "2026-01-01", "amount": "-0.01", "category": "a"}
+< 201
+{"id": 1, "account": "e", "date": "2026-01-01", "amount": "-0.01", "category": "a", "note": "", "linked_id": null}
+> POST /accounts/e/transactions @a
+{"date": "2026-01-01", "amount": "-0.03", "category": "b"}
+< 201
+{"id": 2, "account": "e", "date": "2026-01-01", "amount": "-0.03", "category": "b", "note": "", "linked_id": null}
+> GET /reports/2026-01 @a
+< 200
+{"month": "2026-01", "currency": "CZK", "categories": [{"category": "b", "income": "0.00", "expense": "-0.02", "net": "-0.02"}, {"category": "a", "income": "0.00", "expense": "-0.01", "net": "-0.01"}], "total": {"income": "0.00", "expense": "-0.03", "net": "-0.03"}}
+
+### hidden: report ties and month boundaries
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-01", "amount": "-50", "category": "zeta"}
+< 201
+{"id": 1, "account": "m", "date": "2026-07-01", "amount": "-50.00", "category": "zeta", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-31", "amount": "-50", "category": "alpha"}
+< 201
+{"id": 2, "account": "m", "date": "2026-07-31", "amount": "-50.00", "category": "alpha", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-15", "amount": "10", "category": "bonus"}
+< 201
+{"id": 3, "account": "m", "date": "2026-07-15", "amount": "10.00", "category": "bonus", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-15", "amount": "-10", "category": "bonus"}
+< 201
+{"id": 4, "account": "m", "date": "2026-07-15", "amount": "-10.00", "category": "bonus", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-06-30", "amount": "-7", "category": "alpha"}
+< 201
+{"id": 5, "account": "m", "date": "2026-06-30", "amount": "-7.00", "category": "alpha", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-08-01", "amount": "-7", "category": "alpha"}
+< 201
+{"id": 6, "account": "m", "date": "2026-08-01", "amount": "-7.00", "category": "alpha", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-07-02", "amount": "-1", "category": "transfer"}
+< 201
+{"id": 7, "account": "m", "date": "2026-07-02", "amount": "-1.00", "category": "transfer", "note": "", "linked_id": null}
+> GET /reports/2026-07 @a
+< 200
+{"month": "2026-07", "currency": "CZK", "categories": [{"category": "alpha", "income": "0.00", "expense": "-50.00", "net": "-50.00"}, {"category": "zeta", "income": "0.00", "expense": "-50.00", "net": "-50.00"}, {"category": "bonus", "income": "10.00", "expense": "-10.00", "net": "0.00"}], "total": {"income": "10.00", "expense": "-110.00", "net": "-100.00"}}
+> GET /reports/0000-00 @a
+< 422
+{"error": "validation", "fields": {"month": "invalid"}}
+
+### hidden: account validation types
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": 1, "currency": true}
+< 422
+{"error": "validation", "fields": {"name": "invalid", "currency": "invalid"}}
+> POST /accounts @a
+{"name": "", "currency": ""}
+< 422
+{"error": "validation", "fields": {"name": "required", "currency": "required"}}
+> POST /accounts @a
+{"name": "abcdefghijklmnopqrstuvwxyz0123456", "currency": "CZK"}
+< 422
+{"error": "validation", "fields": {"name": "invalid"}}
+> POST /accounts @a
+{"name": "x", "currency": "XXX"}
+< 422
+{"error": "validation", "fields": {"currency": "no_rate"}}
+> GET /accounts @a
+< 200
+{"data": [], "total": {"currency": "CZK", "amount": "0.00"}}
+
+### hidden: pagination with filters and restart
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-03", "amount": "-1", "category": "a"}
+< 201
+{"id": 1, "account": "m", "date": "2026-03-03", "amount": "-1.00", "category": "a", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-2", "category": "b"}
+< 201
+{"id": 2, "account": "m", "date": "2026-03-01", "amount": "-2.00", "category": "b", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-02", "amount": "-3", "category": "a"}
+< 201
+{"id": 3, "account": "m", "date": "2026-03-02", "amount": "-3.00", "category": "a", "note": "", "linked_id": null}
+> POST /accounts/m/transactions @a
+{"date": "2026-03-01", "amount": "-4", "category": "a"}
+< 201
+{"id": 4, "account": "m", "date": "2026-03-01", "amount": "-4.00", "category": "a", "note": "", "linked_id": null}
+! restart
+> GET /accounts/m/transactions?category=a&per_page=1&page=2 @a
+< 200
+{"data": [{"id": 3, "account": "m", "date": "2026-03-02", "amount": "-3.00", "category": "a", "note": "", "linked_id": null}], "page": 2, "per_page": 1, "total": 3}
+> GET /accounts/m/transactions?per_page=100&page=1&to=2026-03-02 @a
+< 200
+{"data": [{"id": 2, "account": "m", "date": "2026-03-01", "amount": "-2.00", "category": "b", "note": "", "linked_id": null}, {"id": 4, "account": "m", "date": "2026-03-01", "amount": "-4.00", "category": "a", "note": "", "linked_id": null}, {"id": 3, "account": "m", "date": "2026-03-02", "amount": "-3.00", "category": "a", "note": "", "linked_id": null}], "page": 1, "per_page": 100, "total": 3}
+> GET /accounts/m/transactions?per_page=0 @a
+< 422
+{"error": "validation", "fields": {"per_page": "invalid"}}
+> GET /accounts/m/transactions?page=x&from=2026-02-29 @a
+< 422
+{"error": "validation", "fields": {"from": "invalid", "page": "invalid"}}
+
+### hidden: transaction lookups
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /accounts/m/transactions @a
+{"date": "2026-01-01", "amount": "-1", "category": "a"}
+< 201
+{"id": 1, "account": "m", "date": "2026-01-01", "amount": "-1.00", "category": "a", "note": "", "linked_id": null}
+> GET /transactions/0 @a
+< 404
+{"error": "not_found"}
+> GET /transactions/-1 @a
+< 404
+{"error": "not_found"}
+> GET /transactions/1.0 @a
+< 404
+{"error": "not_found"}
+> DELETE /transactions/abc @a
+< 404
+{"error": "not_found"}
+> GET /transactions/1 @a
+< 200
+{"id": 1, "account": "m", "date": "2026-01-01", "amount": "-1.00", "category": "a", "note": "", "linked_id": null}
+> DELETE /transactions/1 @a
+< 204
+> GET /transactions/1 @a
+< 404
+{"error": "not_found"}
+> GET /accounts/M @a
+< 404
+{"error": "not_found"}
+
+### hidden: transfer cross-field only after field checks
+> POST /users
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"id": 1, "email": "a@x.cz"}
+> POST /tokens
+{"email": "a@x.cz", "password": "password1"}
+< 201
+{"token": "*"}
+= a
+> POST /accounts @a
+{"name": "m", "currency": "CZK"}
+< 201
+{"name": "m", "currency": "CZK", "balance": "0.00"}
+> POST /transfers @a
+{"from": "m", "to": "m", "date": "2026-01-01", "amount": "1.5.5"}
+< 422
+{"error": "validation", "fields": {"amount": "invalid"}}
+> POST /transfers @a
+{"from": 5, "to": "m", "date": "2026-01-01", "amount": "1"}
+< 422
+{"error": "validation", "fields": {"from": "unknown_account"}}
+> POST /transfers @a
+{"from": "m", "to": "m", "date": "x", "amount": "1"}
+< 422
+{"error": "validation", "fields": {"date": "invalid"}}
+> POST /transfers @a raw
+"text"
+< 400
+{"error": "bad_request"}

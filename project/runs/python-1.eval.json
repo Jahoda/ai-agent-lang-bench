@@ -1,0 +1,18 @@
+{
+  "name": "python-1",
+  "lang": "python",
+  "build_ok": true,
+  "visible": "22/22",
+  "hidden": "15/15",
+  "files": 7,
+  "lines": 489,
+  "raw_o200k": 4779,
+  "code_o200k": 4544,
+  "turns": 21,
+  "cost_usd": 0.6057102,
+  "out_tokens": 13062,
+  "in_tokens": 478964,
+  "wall_s": 129,
+  "raw_claude": 7631,
+  "code_claude": 7162
+}

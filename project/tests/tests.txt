@@ -1,0 +1,561 @@
+### usage errors
+$$ 
+! error: usage
+? 2
+$$ ledger.db rate list
+! error: usage
+? 2
+$ frobnicate
+! error: usage
+? 2
+$ rate
+! error: usage
+? 2
+$ rate set EUR
+! error: usage
+? 2
+$ tx list main extra
+! error: usage
+? 2
+$ balance --in
+! error: usage
+? 2
+$ balance --currency EUR
+! error: usage
+? 2
+$ report 2026-01 --x 1
+! error: usage
+? 2
+
+### empty state
+$ rate list
+$ balance
+total CZK 0.00
+$ report 2026-01
+total 0.00 0.00 0.00
+$ budget check 2026-01
+
+### rates
+$ rate set EUR 25.31
+ok
+$ rate set USD 23
+ok
+$ rate set EUR 25.2
+ok
+$ rate list
+EUR 25.200000
+USD 23.000000
+$ rate set eur 1
+! error: invalid currency: eur
+? 1
+$ rate set CZK 1
+! error: cannot set rate for base currency
+? 1
+$ rate set GBP 0
+! error: invalid rate: 0
+? 1
+$ rate set GBP 1.1234567
+! error: invalid rate: 1.1234567
+? 1
+$ rate set GBP abc
+! error: invalid rate: abc
+? 1
+$ rate list
+EUR 25.200000
+USD 23.000000
+
+### accounts
+$ account add main CZK
+ok
+$ account add Main CZK
+! error: invalid account name: Main
+? 1
+$ account add savings czk
+! error: invalid currency: czk
+? 1
+$ account add main CZK
+! error: account already exists: main
+? 1
+$ account add travel EUR
+! error: no rate for EUR
+? 1
+$ rate set EUR 25
+ok
+$ account add travel EUR
+ok
+$ account add 1bad CZK
+! error: invalid account name: 1bad
+? 1
+$ account add a-very-long-but-valid_name_32ch CZK
+ok
+$ balance
+a-very-long-but-valid_name_32ch CZK 0.00
+main CZK 0.00
+travel EUR 0.00
+total CZK 0.00
+
+### tx add and list
+$ account add main CZK
+ok
+$ tx add main 2026-01-15 -250.5 food lunch with team
+tx 1
+$ tx add main 2026-01-10 30000 salary
+tx 2
+$ tx add main 2026-01-15 -99.99 food
+tx 3
+$ tx list main
+2 2026-01-10 30000.00 salary
+1 2026-01-15 -250.50 food lunch with team
+3 2026-01-15 -99.99 food
+$ tx add nobody 2026-01-01 1 food
+! error: unknown account: nobody
+? 1
+$ tx add main 2026-02-30 1 food
+! error: invalid date: 2026-02-30
+? 1
+$ tx add main 2026-01-01 1.234 food
+! error: invalid amount: 1.234
+? 1
+$ tx add main 2026-01-01 0.00 food
+! error: amount must not be zero
+? 1
+$ tx add main 2026-01-01 -0 food
+! error: amount must not be zero
+? 1
+$ tx add main 2026-01-01 5 Food
+! error: invalid category: Food
+? 1
+$ tx add main 2026-01-01 +5 food
+! error: invalid amount: +5
+? 1
+$ tx add main 2026-01-01 .5 food
+! error: invalid amount: .5
+? 1
+$ tx list main
+2 2026-01-10 30000.00 salary
+1 2026-01-15 -250.50 food lunch with team
+3 2026-01-15 -99.99 food
+$ tx list nobody
+! error: unknown account: nobody
+? 1
+
+### leap years
+$ account add main CZK
+ok
+$ tx add main 2024-02-29 1 misc
+tx 1
+$ tx add main 2023-02-29 1 misc
+! error: invalid date: 2023-02-29
+? 1
+$ tx add main 2000-02-29 1 misc
+tx 2
+$ tx add main 1900-02-29 1 misc
+! error: invalid date: 1900-02-29
+? 1
+$ tx add main 2026-04-31 1 misc
+! error: invalid date: 2026-04-31
+? 1
+
+### tx list filters
+$ account add main CZK
+ok
+$ tx add main 2026-01-01 -10 food
+tx 1
+$ tx add main 2026-01-31 -20 rent
+tx 2
+$ tx add main 2026-02-01 -30 food
+tx 3
+$ tx add main 2026-02-15 -40 fun
+tx 4
+$ tx list main --from 2026-01-31
+2 2026-01-31 -20.00 rent
+3 2026-02-01 -30.00 food
+4 2026-02-15 -40.00 fun
+$ tx list main --to 2026-01-31
+1 2026-01-01 -10.00 food
+2 2026-01-31 -20.00 rent
+$ tx list main --category food
+1 2026-01-01 -10.00 food
+3 2026-02-01 -30.00 food
+$ tx list main --category food --from 2026-01-15 --to 2026-12-31
+3 2026-02-01 -30.00 food
+$ tx list main --to 2026-02-01 --from 2026-01-02
+2 2026-01-31 -20.00 rent
+3 2026-02-01 -30.00 food
+$ tx list main --from 2026-13-01
+! error: invalid date: 2026-13-01
+? 1
+$ tx list main --category BAD
+! error: invalid category: BAD
+? 1
+$ tx list main --from 2026-01-01 --from 2026-02-01
+3 2026-02-01 -30.00 food
+4 2026-02-15 -40.00 fun
+
+### delete
+$ account add main CZK
+ok
+$ tx add main 2026-01-01 -10 food
+tx 1
+$ tx add main 2026-01-02 -20 food
+tx 2
+$ tx delete 1
+ok
+$ tx delete 1
+! error: unknown transaction: 1
+? 1
+$ tx delete abc
+! error: unknown transaction: abc
+? 1
+$ tx delete 0
+! error: unknown transaction: 0
+? 1
+$ tx add main 2026-01-03 -30 food
+tx 3
+$ tx list main
+2 2026-01-02 -20.00 food
+3 2026-01-03 -30.00 food
+
+### transfer same currency
+$ account add main CZK
+ok
+$ account add savings CZK
+ok
+$ tx add main 2026-01-01 1000 salary
+tx 1
+$ transfer main savings 2026-01-05 250.25
+tx 2 3
+$ tx list main
+1 2026-01-01 1000.00 salary
+2 2026-01-05 -250.25 transfer to savings
+$ tx list savings
+3 2026-01-05 250.25 transfer from main
+$ balance
+main CZK 749.75
+savings CZK 250.25
+total CZK 1000.00
+
+### transfer with conversion
+$ rate set EUR 25.31
+ok
+$ rate set USD 23.456
+ok
+$ account add main CZK
+ok
+$ account add euro EUR
+ok
+$ account add dollar USD
+ok
+$ transfer main euro 2026-03-01 1000
+tx 1 2
+$ transfer euro dollar 2026-03-02 10
+tx 3 4
+$ transfer dollar main 2026-03-03 0.01
+tx 5 6
+$ tx list euro
+2 2026-03-01 39.51 transfer from main
+3 2026-03-02 -10.00 transfer to dollar
+$ tx list dollar
+4 2026-03-02 10.79 transfer from euro
+5 2026-03-03 -0.01 transfer to main
+$ balance
+dollar USD 10.78
+euro EUR 29.51
+main CZK -999.77
+total CZK -0.01
+$ balance --in EUR
+dollar USD 10.78
+euro EUR 29.51
+main CZK -999.77
+total EUR 0.00
+
+### transfer errors
+$ rate set EUR 25
+ok
+$ account add main CZK
+ok
+$ account add euro EUR
+ok
+$ transfer nobody main 2026-01-01 1
+! error: unknown account: nobody
+? 1
+$ transfer main nobody 2026-01-01 1
+! error: unknown account: nobody
+? 1
+$ transfer main main 2026-01-01 1
+! error: cannot transfer to the same account
+? 1
+$ transfer main euro 2026-02-29 1
+! error: invalid date: 2026-02-29
+? 1
+$ transfer main euro 2026-01-01 1.001
+! error: invalid amount: 1.001
+? 1
+$ transfer main euro 2026-01-01 -5
+! error: amount must be positive
+? 1
+$ transfer main euro 2026-01-01 0
+! error: amount must be positive
+? 1
+$ tx list main
+
+### delete transfer leg removes both
+$ account add main CZK
+ok
+$ account add savings CZK
+ok
+$ transfer main savings 2026-01-05 100
+tx 1 2
+$ tx add main 2026-01-06 -5 fee
+tx 3
+$ tx delete 2
+ok
+$ tx list main
+3 2026-01-06 -5.00 fee
+$ tx list savings
+$ tx delete 1
+! error: unknown transaction: 1
+? 1
+
+### rounding half away from zero
+$ rate set EUR 0.5
+ok
+$ rate set USD 3
+ok
+$ account add main CZK
+ok
+$ account add euro EUR
+ok
+$ account add dollar USD
+ok
+$ tx add euro 2026-01-01 0.01 misc
+tx 1
+$ tx add dollar 2026-01-01 -0.01 misc
+tx 2
+$ balance
+dollar USD -0.01
+euro EUR 0.01
+main CZK 0.00
+total CZK -0.02
+$ balance --in USD
+dollar USD -0.01
+euro EUR 0.01
+main CZK 0.00
+total USD -0.01
+$ transfer main dollar 2026-01-02 0.05
+tx 3 4
+$ tx list dollar
+2 2026-01-01 -0.01 misc
+4 2026-01-02 0.02 transfer from main
+
+### balance errors
+$ account add main CZK
+ok
+$ balance --in eur
+! error: invalid currency: eur
+? 1
+$ balance --in GBP
+! error: no rate for GBP
+? 1
+$ balance --in CZK
+main CZK 0.00
+total CZK 0.00
+
+### import ok
+@ file bank.csv
+date,amount,category,note
+2026-01-03,-120.50,food,"Groceries, weekly"
+2026-01-01,45000,salary,
+2026-01-05,-80,fun,"Cinema ""Dune"""
+@ end
+$ account add main CZK
+ok
+$ tx import main bank.csv
+imported 3
+$ tx list main
+2 2026-01-01 45000.00 salary
+1 2026-01-03 -120.50 food Groceries, weekly
+3 2026-01-05 -80.00 fun Cinema "Dune"
+
+### import errors import nothing
+@ file bad.csv
+date,amount,category,note
+2026-01-03,-120.50,food,ok
+
+2026-02-30,1,food,bad date
+2026-01-01,1.234,food,bad amount
+2026-01-01,0,food,zero
+2026-01-01,5,Food,bad category
+2026-01-01,5,food
+2026-01-01,5,food,note,extra
+"2026-01-01",5,food,"quoted, fine"
+@ end
+$ account add main CZK
+ok
+$ tx import main bad.csv
+! error: line 4: invalid date: 2026-02-30
+! error: line 5: invalid amount: 1.234
+! error: line 6: amount must not be zero
+! error: line 7: invalid category: Food
+! error: line 8: expected 4 fields
+! error: line 9: expected 4 fields
+? 1
+$ tx list main
+
+### import header and file errors
+@ file noheader.csv
+2026-01-01,5,food,x
+@ end
+@ file empty.csv
+
+@ end
+@ file onlyheader.csv
+date,amount,category,note
+@ end
+$ account add main CZK
+ok
+$ tx import nobody noheader.csv
+! error: unknown account: nobody
+? 1
+$ tx import main missing.csv
+! error: cannot read file: missing.csv
+? 1
+$ tx import main noheader.csv
+! error: invalid header
+? 1
+$ tx import main onlyheader.csv
+imported 0
+
+### import crlf
+@ file win.csv
+date,amount,category,note\r
+2026-01-01,-1,food,a\r
+2026-01-02,-2,food,"b,c"\r
+@ end
+$ account add main CZK
+ok
+$ tx import main win.csv
+imported 2
+$ tx list main
+1 2026-01-01 -1.00 food a
+2 2026-01-02 -2.00 food b,c
+
+### import ids continue
+@ file a.csv
+date,amount,category,note
+2026-01-02,-2,food,second
+2026-01-01,-1,food,first
+@ end
+$ account add main CZK
+ok
+$ tx add main 2026-01-01 -5 food
+tx 1
+$ tx import main a.csv
+imported 2
+$ tx add main 2026-01-01 -6 food
+tx 4
+$ tx list main
+1 2026-01-01 -5.00 food
+3 2026-01-01 -1.00 food first
+4 2026-01-01 -6.00 food
+2 2026-01-02 -2.00 food second
+
+### report
+$ rate set EUR 25
+ok
+$ account add main CZK
+ok
+$ account add euro EUR
+ok
+$ tx add main 2026-01-01 30000 salary
+tx 1
+$ tx add main 2026-01-02 -1200 food
+tx 2
+$ tx add main 2026-01-03 -300 food
+tx 3
+$ tx add main 2026-01-04 100 food refund
+tx 4
+$ tx add euro 2026-01-05 -40 travel
+tx 5
+$ tx add euro 2026-01-06 -0.02 fees
+tx 6
+$ tx add main 2026-02-01 -999 food
+tx 7
+$ transfer main euro 2026-01-07 2500
+tx 8 9
+$ report 2026-01
+food 100.00 -1500.00 -1400.00
+travel 0.00 -1000.00 -1000.00
+fees 0.00 -0.50 -0.50
+salary 30000.00 0.00 30000.00
+total 30100.00 -2500.50 27599.50
+$ report 2026-02
+food 0.00 -999.00 -999.00
+total 0.00 -999.00 -999.00
+$ report 2026-03
+total 0.00 0.00 0.00
+$ report 2026-13
+! error: invalid month: 2026-13
+? 1
+$ report 2026-1
+! error: invalid month: 2026-1
+? 1
+
+### budgets
+$ account add main CZK
+ok
+$ budget set food 1000
+ok
+$ budget set rent 15000
+ok
+$ budget set fun 500
+ok
+$ budget set travel 200
+ok
+$ tx add main 2026-01-02 -799.99 food
+tx 1
+$ tx add main 2026-01-03 -15000 rent
+tx 2
+$ tx add main 2026-01-04 -400 fun
+tx 3
+$ tx add main 2026-01-05 -150 travel
+tx 4
+$ tx add main 2026-01-06 200 travel refund
+tx 5
+$ budget check 2026-01
+food 799.99 1000.00 200.01 OK
+fun 400.00 500.00 100.00 WARN
+rent 15000.00 15000.00 0.00 WARN
+travel 0.00 200.00 200.00 OK
+$ tx add main 2026-01-07 -0.01 food
+tx 6
+$ budget set rent 14999.99
+ok
+$ budget check 2026-01
+food 800.00 1000.00 200.00 WARN
+fun 400.00 500.00 100.00 WARN
+rent 15000.00 14999.99 -0.01 OVER
+travel 0.00 200.00 200.00 OK
+$ budget check 2026-02
+food 0.00 1000.00 1000.00 OK
+fun 0.00 500.00 500.00 OK
+rent 0.00 14999.99 14999.99 OK
+travel 0.00 200.00 200.00 OK
+
+### budget errors
+$ budget set Food 1
+! error: invalid category: Food
+? 1
+$ budget set food abc
+! error: invalid amount: abc
+? 1
+$ budget set food 0
+! error: amount must be positive
+? 1
+$ budget set food -10
+! error: amount must be positive
+? 1
+$ budget check 2026-00
+! error: invalid month: 2026-00
+? 1
+$ budget check 2026-01

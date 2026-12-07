@@ -1,0 +1,20 @@
+#!/bin/sh
+# Usage: ./serve <port> <data-path>
+# Creates or migrates the SQLite database at <data-path>, then serves the API on 127.0.0.1:<port>.
+set -e
+
+if [ "$#" -ne 2 ]; then
+    echo "Usage: $0 <port> <data-path>" >&2
+    exit 1
+fi
+
+port=$1
+data_dir=$(cd "$(dirname "$2")" && pwd)
+export DATA_PATH="$data_dir/$(basename "$2")"
+export APP_ENV=prod
+export APP_DEBUG=0
+
+cd "$(dirname "$0")"
+php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration --quiet
+# The built-in server only exposes environment variables to the app with "E" in variables_order.
+exec php -d variables_order=EGPCS -S "127.0.0.1:$port" -t public public/index.php

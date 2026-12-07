@@ -1,0 +1,67 @@
+diff -ru -x vendor -x storage -x data -x cache clean/laravel/app/Http/Controllers/ReportController.php base/laravel/app/Http/Controllers/ReportController.php
+--- clean/laravel/app/Http/Controllers/ReportController.php	2026-12-06 12:16:17
++++ base/laravel/app/Http/Controllers/ReportController.php	2026-12-07 14:26:54
+@@ -17,7 +17,6 @@
+ 
+         $transactions = Transaction::ownedBy($request->user())
+             ->with('account:id,currency')
+-            ->where('category', '!=', Transaction::CATEGORY_TRANSFER)
+             ->whereBetween('date', ["{$month}-01", "{$month}-31"])
+             ->get();
+ 
+diff -ru -x vendor -x storage -x data -x cache clean/laravel/app/Http/Controllers/TransactionController.php base/laravel/app/Http/Controllers/TransactionController.php
+--- clean/laravel/app/Http/Controllers/TransactionController.php	2026-12-06 12:16:05
++++ base/laravel/app/Http/Controllers/TransactionController.php	2026-12-07 14:26:54
+@@ -27,7 +27,8 @@
+         $transactions = $query
+             ->orderBy('date')
+             ->orderBy('id')
+-            ->forPage($page, $perPage)
++            ->skip($page * $perPage)
++            ->take($perPage)
+             ->get()
+             ->each->setRelation('account', $account);
+ 
+@@ -56,10 +57,6 @@
+     public function destroy(Transaction $transaction): Response
+     {
+         DB::transaction(function () use ($transaction) {
+-            if ($transaction->linked_id !== null) {
+-                Transaction::whereKey($transaction->linked_id)->delete();
+-            }
+-
+             $transaction->delete();
+         });
+ 
+diff -ru -x vendor -x storage -x data -x cache clean/laravel/app/Providers/AppServiceProvider.php base/laravel/app/Providers/AppServiceProvider.php
+--- clean/laravel/app/Providers/AppServiceProvider.php	2026-12-06 12:16:41
++++ base/laravel/app/Providers/AppServiceProvider.php	2026-12-07 14:26:54
+@@ -36,6 +36,6 @@
+         // Path resources are looked up only among the authenticated user's data.
+         Route::bind('account', fn (string $name) => Auth::user()->accounts()->where('name', $name)->firstOrFail());
+ 
+-        Route::bind('transaction', fn (string $id) => Transaction::ownedBy(Auth::user())->with('account')->findOrFail($id));
++        Route::bind('transaction', fn (string $id) => Transaction::with('account')->findOrFail($id));
+     }
+ }
+diff -ru -x vendor -x storage -x data -x cache clean/laravel/app/Support/Money.php base/laravel/app/Support/Money.php
+--- clean/laravel/app/Support/Money.php	2026-12-06 12:13:58
++++ base/laravel/app/Support/Money.php	2026-12-07 14:26:54
+@@ -38,15 +38,11 @@
+     }
+ 
+     /**
+-     * Divide two integers, rounding half away from zero.
++     * Divide two integers, rounding to the nearest integer.
+      */
+     public static function divRound(int $numerator, int $denominator): int
+     {
+-        $sign = ($numerator < 0) !== ($denominator < 0) ? -1 : 1;
+-        $n = abs($numerator);
+-        $d = abs($denominator);
+-
+-        return $sign * intdiv(2 * $n + $d, 2 * $d);
++        return (int) floor($numerator / $denominator + 0.5);
+     }
+ 
+     private static function parseFixed(string $value, int $scale): int

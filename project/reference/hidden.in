@@ -1,0 +1,137 @@
+### hidden: state survives between invocations and failures do not change it
+$ rate set EUR 24.5
+$ account add main CZK
+$ tx add main 2026-05-01 100 gift
+$ tx add main 2026-05-01 abc gift
+$ tx add main 2026-05-02 -40 food
+$ tx list main
+$ balance --in EUR
+
+### hidden: ids never reused after deleting the last one
+$ account add main CZK
+$ tx add main 2026-01-01 -1 a
+$ tx add main 2026-01-01 -2 b
+$ tx delete 2
+$ tx add main 2026-01-01 -3 c
+$ tx list main
+
+### hidden: multi-currency rounding chain
+$ rate set EUR 24.999999
+$ rate set GBP 29.123457
+$ account add e EUR
+$ account add g GBP
+$ account add c CZK
+$ tx add e 2026-06-01 123.45 in
+$ transfer e g 2026-06-02 99.99
+$ transfer g c 2026-06-03 7.77
+$ balance
+$ balance --in GBP
+$ report 2026-06
+
+### hidden: negative rounding half away from zero
+$ rate set EUR 0.5
+$ account add e EUR
+$ tx add e 2026-01-01 -0.01 a
+$ tx add e 2026-01-01 -0.03 b
+$ report 2026-01
+
+### hidden: report sorting ties by category
+$ account add m CZK
+$ tx add m 2026-07-01 -50 zeta
+$ tx add m 2026-07-01 -50 alpha
+$ tx add m 2026-07-01 -50 mid
+$ tx add m 2026-07-01 10 bonus
+$ tx add m 2026-07-01 -10 bonus
+$ report 2026-07
+
+### hidden: month boundaries
+$ account add m CZK
+$ tx add m 2026-01-31 -1 a
+$ tx add m 2026-02-01 -2 a
+$ tx add m 2025-12-31 -4 a
+$ report 2026-01
+$ budget set a 2
+$ budget check 2026-02
+
+### hidden: budget exact thresholds
+$ account add m CZK
+$ budget set w 100
+$ budget set o 100
+$ budget set k 100
+$ budget set z 100
+$ tx add m 2026-03-01 -80 w
+$ tx add m 2026-03-01 -100.01 o
+$ tx add m 2026-03-01 -79.99 k
+$ tx add m 2026-03-01 -100 z
+$ budget check 2026-03
+
+### hidden: income only category has zero spent
+$ account add m CZK
+$ budget set side 50
+$ tx add m 2026-04-01 500 side
+$ budget check 2026-04
+
+### hidden: transfer excluded from budget
+$ account add a CZK
+$ account add b CZK
+$ budget set transfer 10
+$ transfer a b 2026-04-01 100
+$ budget check 2026-04
+$ report 2026-04
+
+### hidden: import with quoted empty and escaped quotes
+@ file q.csv
+date,amount,category,note
+2026-08-01,-1,a,""
+2026-08-02,-2,b,"he said ""hi"", then left"
+2026-08-03,3,c,plain text
+@ end
+$ account add m CZK
+$ tx import m q.csv
+$ tx list m
+
+### hidden: import reports every bad row in order
+@ file bad.csv
+date,amount,category,note
+2026-08-01,1,a,x
+x,1,a,x
+2026-08-01,x,a,x
+2026-08-01,1,A,x
+2026-08-01,-0.00,a,x
+2026-08-01,1,a
+@ end
+$ account add m CZK
+$ tx import m bad.csv
+$ balance
+
+### hidden: wrong header variants
+@ file h1.csv
+date,amount,category
+@ end
+@ file h2.csv
+Date,Amount,Category,Note
+@ end
+$ account add m CZK
+$ tx import m h1.csv
+$ tx import m h2.csv
+
+### hidden: tx add arity and note joining
+$ account add m CZK
+$ tx add m 2026-01-01 5
+$ tx add m 2026-01-01 5 cat a  b   c
+$ tx list m
+
+### hidden: list filters with no results and order by date then id
+$ account add m CZK
+$ tx add m 2026-01-02 -1 a
+$ tx add m 2026-01-01 -2 a
+$ tx add m 2026-01-02 -3 a
+$ tx list m
+$ tx list m --category b
+$ tx list m --from 2026-02-01
+
+### hidden: usage beats validation
+$ account add BAD
+$ transfer a b c
+$ budget check
+$ tx delete 1 2

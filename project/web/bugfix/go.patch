@@ -1,0 +1,70 @@
+diff -ru -x data -x ledger-server bugfix/clean/go/handlers_ledger.go bugfix/base/go/handlers_ledger.go
+--- bugfix/clean/go/handlers_ledger.go	2026-12-06 12:14:45
++++ bugfix/base/go/handlers_ledger.go	2026-12-07 14:22:43
+@@ -271,7 +271,7 @@
+ 		total := int64(len(matched))
+ 		views := []transactionView{}
+ 		if page-1 < (total+perPage-1)/perPage {
+-			start := (page - 1) * perPage
++			start := min(page*perPage, total)
+ 			end := min(start+perPage, total)
+ 			for _, t := range matched[start:end] {
+ 				views = append(views, newTransactionView(t))
+@@ -298,7 +298,7 @@
+ 	}
+ 	var view transactionView
+ 	err := s.db.View(func(d *Data) error {
+-		t := d.userTransaction(d.Users[r.userID], id)
++		t := d.Transactions[id]
+ 		if t == nil {
+ 			return errNotFound
+ 		}
+@@ -318,13 +318,13 @@
+ 	}
+ 	err := s.db.Update(func(d *Data) error {
+ 		u := d.Users[r.userID]
+-		t := d.userTransaction(u, id)
++		t := d.Transactions[id]
+ 		if t == nil {
+ 			return errNotFound
+ 		}
+ 		d.deleteTransaction(u, t)
+ 		if t.LinkedID != nil {
+-			if linked := d.userTransaction(u, *t.LinkedID); linked != nil {
++			if linked := d.userTransaction(u, t.ID); linked != nil {
+ 				d.deleteTransaction(u, linked)
+ 			}
+ 		}
+@@ -440,7 +440,7 @@
+ 	s.db.View(func(d *Data) error {
+ 		u := d.Users[r.userID]
+ 		for _, t := range d.Transactions {
+-			if t.UserID != u.ID || t.Category == transferCategory || !strings.HasPrefix(t.Date, prefix) {
++			if t.UserID != u.ID || !strings.HasPrefix(t.Date, prefix) {
+ 				continue
+ 			}
+ 			a := u.Accounts[t.Account]
+diff -ru -x data -x ledger-server bugfix/clean/go/money.go bugfix/base/go/money.go
+--- bugfix/clean/go/money.go	2026-12-06 12:13:16
++++ bugfix/base/go/money.go	2026-12-07 14:22:43
+@@ -68,14 +68,12 @@
+ // divRound returns a/b rounded half away from zero.
+ func divRound(a, b *big.Int) int64 {
+ 	q, r := new(big.Int).QuoRem(a, b, new(big.Int))
+-	twice := new(big.Int).Abs(r)
+-	twice.Lsh(twice, 1)
+-	if twice.Cmp(new(big.Int).Abs(b)) >= 0 {
+-		if a.Sign()*b.Sign() < 0 {
+-			q.Sub(q, big.NewInt(1))
+-		} else {
+-			q.Add(q, big.NewInt(1))
+-		}
++	twice := new(big.Int).Lsh(r, 1)
++	switch {
++	case twice.Cmp(b) >= 0:
++		q.Add(q, big.NewInt(1))
++	case twice.Cmp(new(big.Int).Neg(b)) < 0:
++		q.Sub(q, big.NewInt(1))
+ 	}
+ 	return q.Int64()
+ }

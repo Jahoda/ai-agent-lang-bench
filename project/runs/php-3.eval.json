@@ -1,0 +1,18 @@
+{
+  "name": "php-3",
+  "lang": "php",
+  "build_ok": true,
+  "visible": "22/22",
+  "hidden": "15/15",
+  "files": 7,
+  "lines": 648,
+  "raw_o200k": 6801,
+  "code_o200k": 6096,
+  "turns": 15,
+  "cost_usd": 0.6890252000000001,
+  "out_tokens": 16048,
+  "in_tokens": 463870,
+  "wall_s": 145,
+  "raw_claude": 9684,
+  "code_claude": 8651
+}

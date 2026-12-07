@@ -1,0 +1,27 @@
+{
+  "name": "go-2",
+  "variant": "go",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 6,
+  "file_list": [
+    "api.go",
+    "httpx.go",
+    "main.go",
+    "money.go",
+    "store.go",
+    "validate.go"
+  ],
+  "lines": 1112,
+  "raw_o200k": 9150,
+  "code_o200k": 8550,
+  "turns": 19,
+  "cost_usd": 1.3041812,
+  "out_tokens": 26455,
+  "in_tokens": 645631,
+  "wall_s": 229,
+  "raw_claude": 15514,
+  "code_claude": 14474
+}

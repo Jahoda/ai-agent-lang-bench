@@ -1,0 +1,29 @@
+{
+  "name": "go-1",
+  "variant": "go",
+  "ext": false,
+  "build_ok": true,
+  "visible": "21/21",
+  "hidden": "12/12",
+  "files": 8,
+  "file_list": [
+    "auth.go",
+    "handlers_ledger.go",
+    "handlers_users.go",
+    "main.go",
+    "money.go",
+    "server.go",
+    "store.go",
+    "validate.go"
+  ],
+  "lines": 1144,
+  "raw_o200k": 9479,
+  "code_o200k": 8877,
+  "turns": 17,
+  "cost_usd": 1.1572164,
+  "out_tokens": 27263,
+  "in_tokens": 672096,
+  "wall_s": 232,
+  "raw_claude": 15099,
+  "code_claude": 14134
+}
