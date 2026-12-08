@@ -46,7 +46,7 @@ Potřeba: Python 3.12+, PHP 8.4 s Composerem, Go, Node.js, Java, Rust a přihlá
 [Claude Code](https://claude.com/claude-code).
 
 ```bash
-./setup.sh
+./setup.sh          # s OTEL=1 navíc stáhne SDK OpenTelemetry pro real/otel_measure.py
 ```
 
 Délka kódu:
